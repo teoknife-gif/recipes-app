@@ -18,6 +18,7 @@
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(16px*var(--fs))}
+html{overscroll-behavior-x:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--font),var(--fall);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -461,8 +462,8 @@ function draw(){
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 $('more').onclick=()=>{shown+=48;draw()};
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('more').hidden){shown+=48;draw()}},{rootMargin:'500px'}).observe($('more'));
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c===''?'':+b.dataset.c;shown=48;draw();$('cats').querySelector('[aria-pressed=true]').focus()};
-$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}pick=pick===g?'':g;cat='';shown=48;draw()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;keep();cat=b.dataset.c===''?'':+b.dataset.c;shown=48;draw();$('cats').querySelector('[aria-pressed=true]').focus()};
+$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}keep();pick=pick===g?'':g;cat='';shown=48;draw()};
 $('search').oninput=e=>{q=e.target.value;shown=48;draw()};
 $('clear').onclick=()=>{q=$('search').value='';shown=48;draw();$('search').focus()};
 $('grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openView(b.dataset.id)};
@@ -619,13 +620,46 @@ $('ff').onsubmit=async e=>{
     toast(t('saved'));
   }catch(x){fail(err(x))}finally{$('fsave').disabled=false;$('fsave').textContent=t('save')}
 };
+/* ---- going back: a swipe to the right, or the phone's own back gesture, returns to the exact spot ---- */
+const trail=[];
+history.scrollRestoration='manual';
+/* one spare history entry, so that the phone's back closes what is open instead of leaving the app */
+const arm=()=>{if(!history.state?.back)history.pushState({back:1},'')};
+function keep(){trail.push({q,cat,pick,shown,y:scrollY});if(trail.length>30)trail.shift();arm()}
+const topBox=()=>['box','form','set','view'].map($).find(d=>d.open);
+const canBack=()=>!!topBox()||trail.length>0;
+/* the browser may answer the same swipe with its own back, so two steps this close together count as one */
+let stepped=0;
+function goBack(){
+  if(Date.now()-stepped<600)return;stepped=Date.now();
+  const d=topBox();if(d){d.close();return}
+  const p=trail.pop();if(!p)return;({q,cat,pick,shown}=p);$('search').value=q;draw();scrollTo({top:p.y,behavior:'instant'});
+}
+addEventListener('popstate',e=>{if(e.state?.back||!canBack())return;goBack();if(canBack())arm()});
+/* the list behind an open recipe must be where it was left once the recipe closes */
+let spot=null;
+new MutationObserver(()=>{const d=topBox();if(d){spot??=scrollY;arm()}}).observe($('app').parentNode,{subtree:true,attributes:true,attributeFilter:['open']});
+['view','set','form','box'].forEach(i=>$(i).addEventListener('close',()=>{if(topBox()||spot===null)return;const y=spot;spot=null;scrollTo({top:y,behavior:'instant'})}));
+let sw=null;
+addEventListener('touchstart',e=>{
+  sw=null;const c=e.target.closest?.('input,select,textarea,#cats,#lists'),h=e.target.closest?.('.hero'),d=topBox();
+  if(e.touches.length>1||c||h?.scrollLeft>2||d===$('form')||!canBack()||visualViewport?.scale>1.05)return;
+  const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:Date.now()};
+},{passive:true});
+addEventListener('touchmove',e=>{if(e.touches.length>1)sw=null},{passive:true});
+addEventListener('touchcancel',()=>{sw=null});
+addEventListener('touchend',e=>{
+  if(!sw)return;const p=e.changedTouches[0],x=p.clientX-sw.x,y=Math.abs(p.clientY-sw.y),ms=Date.now()-sw.t;sw=null;
+  if(x>70&&y<x*.6&&ms<900&&!String(getSelection()))goBack();
+});
+
 applySettings();
 if(!sb){gate(true);setAuth('login','loadFail',true)}
 else sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==='PASSWORD_RECOVERY')amode='recovery';
   const id=s?.user?.id||null;if(id===uid&&ev!=='INITIAL_SESSION'&&ev!=='PASSWORD_RECOVERY')return;
   uid=id;mail=s?.user?.email||'';
-  if(!id){me=null;all=[];loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
+  if(!id){trail.length=0;me=null;all=[];loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
   setTimeout(enter,0);
 });
 }
