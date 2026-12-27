@@ -139,6 +139,7 @@ main{padding-bottom:72px}
 
 <style>
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:26px;width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
+dialog#ask{width:min(380px,calc(100vw - 32px));height:fit-content;border-radius:26px;margin:auto}#ask h2{font-size:1.35rem}#ask .col{display:grid;gap:10px;margin-top:18px}
 dialog::backdrop{background:#1b1216b3}
 #set,#form,#box{width:min(600px,calc(100vw - 32px))}
 @media(max-width:640px){dialog,#set,#form,#box{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
@@ -224,6 +225,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
     <div class="row"><button class="btn main" id="fsave" type="submit"></button><button class="btn" type="button" data-close data-t="cancel"></button></div>
   </form>
 </dialog>
+<dialog id="ask" aria-labelledby="asktitle"><div class="in"><h2 id="asktitle" data-t="askSave"></h2><div class="col"><button class="btn main" id="asky" type="button" data-t="save"></button><button class="btn" id="askn" type="button" data-t="dontSave"></button><button class="btn" id="askk" type="button" data-t="keepEdit"></button></div></div></dialog>
 <dialog id="box" aria-labelledby="btitle"><div class="bar"><h2 id="btitle"></h2><button class="btn round" type="button" data-close data-l="close">✕</button></div><div class="in" id="bbody"></div></dialog>
 <input id="file" type="file" accept="image/*" multiple hidden><input id="avf" type="file" accept="image/*" hidden>
 <div id="toast" role="status" popover="manual"></div>
@@ -316,6 +318,12 @@ fr:{saved3:"Enregistré",trAll:"Traduire aussi les recettes",langNote:"Chaque re
 sr:{saved3:"Sačuvano",trAll:"Prevodi i recepte",langNote:"Svaki recept koji otvoriš prevodi se na izabrani jezik. Originalni tekst uvek ostaje pored.",trSame:"Recept je već na tom jeziku.",trNote2:"Automatski prevod. Sitan tekst je original: tamo proveri količine.",login:"Prijava",signup:"Registracija",email:"E-pošta",pass:"Lozinka",toSignup:"Nemaš nalog? Registruj se",toLogin:"Imaš nalog? Prijavi se",forgot:"Zaboravljena lozinka?",sendLink:"Pošalji mi link",linkSent:"Ako nalog sa ovom adresom postoji, poslali smo link za novu lozinku. Proveri i spam.",newPass:"Nova lozinka",nick:"Tvoje ime",nickWhy:"Ovako te vidi tim.",go:"Nastavi",checkMail:"Nalog je napravljen. Potvrdi e-poštu, pa se prijavi.",logout:"Odjava",authBad:"Pogrešna e-pošta ili lozinka.",authConfirm:"Prvo potvrdi e-poštu iz poruke koju smo poslali.",authExists:"Nalog sa ovom adresom već postoji.",authWeak:"Lozinka je slaba. Upotrebi najmanje 8 znakova.",authMany:"Previše pokušaja. Sačekaj malo i pokušaj ponovo.",authAny:"Nešto nije u redu. Pokušaj ponovo.",priv:"Privatna aplikacija tima.",account:"Tvoj nalog",avatar:"Promeni fotografiju",rmAvatar:"Ukloni fotografiju",fav:"Omiljeni",newList:"Nova lista",listName:"Naziv liste",create:"Napravi",rename:"Preimenuj",delList:"Obriši listu",delListSure:"Dodirni ponovo, recepti ostaju",toList:"Dodaj na listu",orig:"Originalni tekst",tr:"Prevedi",translating:"Prevođenje…",trFail:"Prevod nije uspeo. Pokušaj ponovo.",trNote:"Automatski prevod. Proveri količine u originalu.",report:"Prijavi grešku",reportHow:"Šta nije tačno?",send:"Pošalji",sent:"Poslato, hvala",reports:"Prijave",noReports:"Nema prijava.",done:"Gotovo",open:"Otvori",history:"Ko je šta gledao",noHistory:"Još nema pregleda.",cats:"Kategorije koje vidi",seen:"Poslednja poseta: {d}",never:"nikad",loadFail:"Recepti nisu učitani. Proveri vezu.",retry:"Pokušaj ponovo",teamHow:"Da dodaš nekoga, pošalji mu link aplikacije da se registruje. Zatim se pojavljuje ovde.",teamNote:"Novi članovi dodaju recepte i menjaju samo svoje, dok ne izabereš drugačije. Tuđe recepte briše samo Admin.",rAll:"Menja sve recepte",copy:"Kopiraj link",copied:"Link je kopiran"},
 ja:{saved3:"保存しました",trAll:"レシピも翻訳する",langNote:"開いたレシピを選んだ言語に自動で翻訳します。原文も常に表示されます。",trSame:"このレシピはすでにその言語です。",trNote2:"自動翻訳です。小さい文字が原文です。分量は原文で確認してください。",login:"ログイン",signup:"新規登録",email:"メールアドレス",pass:"パスワード",toSignup:"アカウントがない方は新規登録",toLogin:"アカウントをお持ちの方はログイン",forgot:"パスワードを忘れた方",sendLink:"リンクを送信",linkSent:"このメールアドレスのアカウントがあれば、再設定用のリンクを送信しました。迷惑メールもご確認ください。",newPass:"新しいパスワード",nick:"お名前",nickWhy:"チームに表示される名前です。",go:"続ける",checkMail:"アカウントを作成しました。メールで確認してからログインしてください。",logout:"ログアウト",authBad:"メールアドレスかパスワードが違います。",authConfirm:"先に確認メールのリンクを開いてください。",authExists:"このメールアドレスは登録済みです。",authWeak:"パスワードが弱すぎます。8文字以上にしてください。",authMany:"試行回数が多すぎます。少し待ってからお試しください。",authAny:"問題が発生しました。もう一度お試しください。",priv:"チーム専用のアプリです。",account:"アカウント",avatar:"写真を変更",rmAvatar:"写真を削除",fav:"お気に入り",newList:"新しいリスト",listName:"リスト名",create:"作成",rename:"名前を変更",delList:"リストを削除",delListSure:"もう一度押すと削除（レシピは残ります）",toList:"リストに追加",orig:"原文",tr:"翻訳",translating:"翻訳中…",trFail:"翻訳できませんでした。もう一度お試しください。",trNote:"自動翻訳です。分量は原文で確認してください。",report:"誤りを報告",reportHow:"どこが間違っていますか？",send:"送信",sent:"送信しました。ありがとうございます",reports:"報告",noReports:"報告はありません。",done:"完了",open:"開く",history:"閲覧履歴",noHistory:"閲覧履歴はありません。",cats:"表示するカテゴリー",seen:"最終アクセス：{d}",never:"なし",loadFail:"レシピを読み込めませんでした。接続を確認してください。",retry:"再試行",teamHow:"メンバーを追加するには、アプリのリンクを送って登録してもらいます。登録後、ここに表示されます。",teamNote:"新しいメンバーは、レシピの追加と自分のレシピの変更ができます。他の人のレシピを削除できるのはAdminだけです。",rAll:"すべてのレシピを変更",copy:"リンクをコピー",copied:"リンクをコピーしました"}};
 for(const k in X)Object.assign(T[k],X[k]);
+const ASK={en:{askSave:"Save your changes?",dontSave:"Don't save",keepEdit:"Keep editing"},
+el:{askSave:"Να αποθηκευτούν οι αλλαγές;",dontSave:"Όχι, χωρίς αποθήκευση",keepEdit:"Συνέχεια επεξεργασίας"},
+fr:{askSave:"Enregistrer les modifications ?",dontSave:"Ne pas enregistrer",keepEdit:"Continuer la modification"},
+sr:{askSave:"Sačuvati izmene?",dontSave:"Ne čuvaj",keepEdit:"Nastavi uređivanje"},
+ja:{askSave:"変更を保存しますか？",dontSave:"保存しない",keepEdit:"編集を続ける"}};
+for(const k in ASK)Object.assign(T[k],ASK[k]);
 
 const store={get(){try{return JSON.parse(localStorage.getItem('recipes-settings'))||{}}catch{return{}}},set(v){try{localStorage.setItem('recipes-settings',JSON.stringify(v))}catch{}}};
 const DEF={lang:'el',font:0,size:1,mode:'auto',col:0};
@@ -528,7 +536,7 @@ function drawView(){
   const h=$('view').querySelector('.hero');h.scrollLeft=sl;$('view').scrollTop=st;
 }
 $('view').addEventListener('close',()=>{openId=null;tr=null});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b)b.closest('dialog').close();else if(e.target===$('view')||e.target===$('set')||e.target===$('box'))e.target.close()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){const d=b.closest('dialog');d===$('form')?leaveForm():d.close()}else if(e.target===$('view')||e.target===$('set')||e.target===$('box'))e.target.close()});
 /* Translation goes through Google Translate. Greek lines and Latin-script lines are sent apart,
    because a mixed text is otherwise read as one language and half of it stays as it was. */
 const greek=x=>{const g=(x.match(/[\u0370-\u03ff\u1f00-\u1fff]/g)||[]).length;return g>0&&g*2>=(x.match(/[a-z\u00c0-\u017f]/gi)||[]).length};
@@ -606,8 +614,19 @@ const F=['name','category','ingredients','method','yield','notes'],fv=k=>$('f-'+
 function openForm(id){
   const r=id?find(id):null;if(id?!canEdit(r):!canAdd())return;editId=id||null;$('ferr').hidden=true;$('fsave').disabled=false;formLabels();
   const v=r?{name:r.recipe_name,category:CATS[ci(r)],ingredients:r.ingredients.join('\n'),method:r.method,yield:r.yield_or_portions,notes:r.notes}:{category:CATS[cat===''?0:cat]};
-  F.forEach(k=>fv(k).value=v[k]||'');$('form').showModal();$('form').scrollTop=0;
+  F.forEach(k=>fv(k).value=v[k]||'');base=typed();$('form').showModal();$('form').scrollTop=0;
 }
+/* a form with unsaved changes never closes without asking */
+let base=null;
+const typed=()=>JSON.stringify(F.map(k=>fv(k).value.trim())),dirty=()=>base!==null&&typed()!==base;
+const shut=()=>{base=null;$('form').close()};
+function leaveForm(){if($('fsave').disabled)return;if(!dirty()){shut();return}if(!$('ask').open)$('ask').showModal()}
+$('form').addEventListener('cancel',e=>{e.preventDefault();leaveForm()});
+$('form').addEventListener('close',()=>{if(dirty()){$('form').showModal();leaveForm()}else base=null});
+addEventListener('beforeunload',e=>{if(dirty())e.preventDefault()});
+$('asky').onclick=()=>{$('ask').close();$('ff').requestSubmit()};
+$('askn').onclick=()=>{$('ask').close();shut()};
+$('askk').onclick=()=>$('ask').close();
 $('add').onclick=()=>openForm(null);
 const fail=m=>{$('ferr').textContent=m;$('ferr').hidden=false;$('ferr').scrollIntoView({block:'nearest'})};
 $('ff').onsubmit=async e=>{
@@ -615,8 +634,8 @@ $('ff').onsubmit=async e=>{
   const d={recipe_name:name,category:fv('category').value||'Other',ingredients:fv('ingredients').value.split('\n').map(x=>x.trim()).filter(Boolean),method:fv('method').value.trim(),yield_or_portions:fv('yield').value.trim(),notes:fv('notes').value.trim()};
   $('ferr').hidden=true;$('fsave').disabled=true;$('fsave').textContent=t('saving');const id=editId;
   try{
-    if(id){tr=null;await save(id,d);$('form').close()}
-    else{const x=name+d.ingredients.join()+d.method,g=/[α-ωά-ώ]/i.test(x),en=/[a-z]/i.test(x),n=(await ok(sb.from('recipes').insert({...d,added_by:uid,language:g?en?'mixed':'el':'en'}).select(),1))[0];all.push(index(n));draw();$('form').close();openView(n.id)}
+    if(id){tr=null;await save(id,d);shut()}
+    else{const x=name+d.ingredients.join()+d.method,g=/[α-ωά-ώ]/i.test(x),en=/[a-z]/i.test(x),n=(await ok(sb.from('recipes').insert({...d,added_by:uid,language:g?en?'mixed':'el':'en'}).select(),1))[0];all.push(index(n));draw();shut();openView(n.id)}
     toast(t('saved'));
   }catch(x){fail(err(x))}finally{$('fsave').disabled=false;$('fsave').textContent=t('save')}
 };
@@ -626,24 +645,24 @@ history.scrollRestoration='manual';
 /* one spare history entry, so that the phone's back closes what is open instead of leaving the app */
 const arm=()=>{if(!history.state?.back)history.pushState({back:1},'')};
 function keep(){trail.push({q,cat,pick,shown,y:scrollY});if(trail.length>30)trail.shift();arm()}
-const topBox=()=>['box','form','set','view'].map($).find(d=>d.open);
+const topBox=()=>['ask','box','form','set','view'].map($).find(d=>d.open);
 const canBack=()=>!!topBox()||trail.length>0;
 /* the browser may answer the same swipe with its own back, so two steps this close together count as one */
 let stepped=0;
 function goBack(){
   if(Date.now()-stepped<600)return;stepped=Date.now();
-  const d=topBox();if(d){d.close();return}
+  const d=topBox();if(d){d===$('form')?leaveForm():d.close();return}
   const p=trail.pop();if(!p)return;({q,cat,pick,shown}=p);$('search').value=q;draw();scrollTo({top:p.y,behavior:'instant'});
 }
 addEventListener('popstate',e=>{if(e.state?.back||!canBack())return;goBack();if(canBack())arm()});
 /* the list behind an open recipe must be where it was left once the recipe closes */
 let spot=null;
 new MutationObserver(()=>{const d=topBox();if(d){spot??=scrollY;arm()}}).observe($('app').parentNode,{subtree:true,attributes:true,attributeFilter:['open']});
-['view','set','form','box'].forEach(i=>$(i).addEventListener('close',()=>{if(topBox()||spot===null)return;const y=spot;spot=null;scrollTo({top:y,behavior:'instant'})}));
+['view','set','form','box','ask'].forEach(i=>$(i).addEventListener('close',()=>{if(topBox()||spot===null)return;const y=spot;spot=null;scrollTo({top:y,behavior:'instant'})}));
 let sw=null;
 addEventListener('touchstart',e=>{
-  sw=null;const c=e.target.closest?.('input,select,textarea,#cats,#lists'),h=e.target.closest?.('.hero'),d=topBox();
-  if(e.touches.length>1||c||h?.scrollLeft>2||d===$('form')||!canBack()||visualViewport?.scale>1.05)return;
+  sw=null;const d=topBox(),f=e.target.closest?.('input,select,textarea'),c=e.target.closest?.('#cats,#lists')||f&&(d!==$('form')||f===document.activeElement),h=e.target.closest?.('.hero');
+  if(e.touches.length>1||c||h?.scrollLeft>2||!canBack()||visualViewport?.scale>1.05)return;
   const p=e.touches[0];sw={x:p.clientX,y:p.clientY,t:Date.now()};
 },{passive:true});
 addEventListener('touchmove',e=>{if(e.touches.length>1)sw=null},{passive:true});
@@ -659,7 +678,7 @@ else sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==='PASSWORD_RECOVERY')amode='recovery';
   const id=s?.user?.id||null;if(id===uid&&ev!=='INITIAL_SESSION'&&ev!=='PASSWORD_RECOVERY')return;
   uid=id;mail=s?.user?.email||'';
-  if(!id){trail.length=0;me=null;all=[];loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
+  if(!id){trail.length=0;base=null;me=null;all=[];loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
   setTimeout(enter,0);
 });
 }
