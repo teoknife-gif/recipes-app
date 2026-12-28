@@ -189,6 +189,28 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 .ck{display:flex;align-items:center;gap:12px;min-height:46px;margin:0;border-bottom:1px solid var(--line);cursor:pointer}.ck input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ink)}
 #me{display:flex;align-items:center;gap:12px;margin-bottom:12px}#me .face{width:58px;height:58px}#nf{display:flex;gap:8px;flex-wrap:wrap}#nf input{flex:1 1 10rem}
 .pp select{flex:1 1 17rem;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:6px 10px;font-size:max(16px,1rem)}
+/* the drawn sheet of a recipe: always ink on light panels, in both themes, because the drawings have ink lines */
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:999px;padding:4px;margin-top:16px;max-width:440px}
+.tabs button{flex:1;min-height:46px;border:0;border-radius:999px;background:none;font-weight:700;padding:5px 12px;line-height:1.2}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill{display:inline-block;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;font-size:max(13px,.82rem);padding:2px 11px;margin-inline-end:4px}
+.hero .plate{height:min(46vh,400px)}.hero .plate svg{height:92%}
+.art svg.pl,.art .pl svg{width:auto;height:92%;max-height:none}.art .pl{display:contents}
+#sheet{background:var(--shb);color:#1b1216;border-radius:24px;padding:clamp(12px,2.4vw,22px);margin-top:20px;display:grid;gap:14px}
+#sheet svg{display:block;width:100%;height:auto}
+#sheet h3{font-size:1.18rem;font-weight:800;line-height:1.2;margin:0 0 12px}#sheet h4{margin:16px 0 8px;font-size:1rem;font-weight:800}#sheet h4:first-of-type{margin-top:0}
+.pn{background:#fff;border-radius:20px;padding:clamp(14px,2.2vw,22px);min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:18px clamp(16px,3vw,30px);align-items:center}.two.t{align-items:start}
+.lg{display:grid;gap:12px}.lg>div{display:flex;gap:10px;align-items:flex-start;line-height:1.35}.lg b{display:block}.lg i{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid #1b1216}
+.no{flex:none;min-width:28px;height:28px;border-radius:50%;background:#1b1216;color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(min(62%,8.8rem),1.05fr);align-items:center;gap:9px 10px;line-height:1.3}.fl>svg{margin-block:-3px}.fl div,.lg>div,.sq li,.fx>div,.go>div{min-width:0;overflow-wrap:anywhere}.fl div>span:last-child,.lg>div>span:last-child{min-width:0}.fl div{display:flex;gap:8px;align-items:flex-start}.fl small,.ob small,.us small{display:block;font-size:max(13px,.86rem);line-height:1.35;color:#4a3a42}
+.sq{margin:0;padding:0;list-style:none;display:grid;gap:9px}.sq li{border:0!important;padding:0!important;display:flex;gap:10px;line-height:1.4}.sq li>b{flex:none;width:1.1em}
+.ob{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(88px,6.6rem)),1fr));gap:14px 10px}.ob>div{min-width:0;font-size:max(13px,.88rem);line-height:1.28;overflow-wrap:anywhere}.ob span{display:block;border-radius:18px;padding:7px;margin-bottom:5px;background:var(--shb)}.ob.tl span{background:#fff;box-shadow:inset 0 0 0 2.5px #1b1216}.ob b{display:block}
+.fx>div{display:flex;gap:12px;border-top:2px solid #1b1216;padding:9px 0;line-height:1.35}.fx b{flex:0 0 7em}
+.us{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,9rem)),1fr));gap:16px 12px;line-height:1.3}.us span{display:block;margin-bottom:6px}.us.bgd span{background:var(--shb);border-radius:18px;padding:8px}.us b{display:block}
+.go{display:grid;gap:8px}.go>div{border:2px solid #1b1216;border-radius:14px;padding:8px 12px;line-height:1.35}.go b{display:block}
+#sheet p{line-height:1.5}.ft{font-size:max(13px,.86rem)}
+.kd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-weight:700}
 </style>
 <dialog id="view" aria-labelledby="vname"></dialog>
 
@@ -231,6 +253,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 <div id="toast" role="status" popover="manual"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
+<script src="sheets.js?v=1"></script>
 <script>
 {
 /* public address and publishable key of the database; what each person may do is enforced there */
@@ -324,6 +347,13 @@ fr:{askSave:"Enregistrer les modifications ?",dontSave:"Ne pas enregistrer",keep
 sr:{askSave:"Sačuvati izmene?",dontSave:"Ne čuvaj",keepEdit:"Nastavi uređivanje"},
 ja:{askSave:"変更を保存しますか？",dontSave:"保存しない",keepEdit:"編集を続ける"}};
 for(const k in ASK)Object.assign(T[k],ASK[k]);
+const SHT={
+el:{tR:"Συνταγή",tDish:"Στήσιμο",tItem:"Υφή και χρήση",tAuto:"Υλικά και εργαλεία",kDish:"Πιάτο",kItem:"Υλικό",kIs:"Αυτή η συνταγή είναι:",cSheet:"Με στήσιμο",cDish:"Πιάτα",cItem:"Υλικά για πιάτα",shLay:"Τι μπαίνει και τι υφή δίνει",shFl:"Στρώσεις, από κάτω προς τα πάνω",shSide:"Από το πλάι",shHt:"Ύψος περίπου {n} cm. Στο σχέδιο τα ύψη είναι διπλά, για να φαίνονται.",shPass:"Σειρά στο πάσο",shTools:"Εργαλεία",shId:"Ταυτότητα",shUse:"Τρόποι να μπει στο πιάτο",shBad:"Τα σημεία που το χαλάνε",shGo:"Μπαίνει στα πιάτα",shWhy:"Γιατί δουλεύει",shFoot:"Οι ποσότητες, οι χρόνοι και οι θερμοκρασίες είναι από τη συνταγή. Μεγέθη πιάτων, μύτες, υφές και ταιριάσματα είναι προτάσεις για δοκιμή.",shAuto:"Τα εργαλεία βγαίνουν αυτόματα από την εκτέλεση, οπότε μπορεί να λείπει κάποιο.",shNoM:"Δεν υπάρχει γραμμένη εκτέλεση. Μόλις γραφτεί, θα εμφανιστούν εδώ τα εργαλεία.",shNoT:"Η εκτέλεση δεν αναφέρει κάποιο εργαλείο."},
+en:{tR:"Recipe",tDish:"Plating",tItem:"Texture and use",tAuto:"Ingredients and tools",kDish:"Dish",kItem:"Component",kIs:"This recipe is a:",cSheet:"With plating",cDish:"Dishes",cItem:"Components",shLay:"What goes in and the texture it gives",shFl:"Layers, from the bottom up",shSide:"From the side",shHt:"About {n} cm high. Heights are drawn double so that they show.",shPass:"Order at the pass",shTools:"Tools",shId:"Profile",shUse:"Ways to put it on the plate",shBad:"What ruins it",shGo:"Goes on these dishes",shWhy:"Why it works",shFoot:"Quantities, times and temperatures come from the recipe. Plate sizes, nozzles, textures and pairings are suggestions to try.",shAuto:"The tools are picked out of the method automatically, so one may be missing.",shNoM:"No method is written down. Once it is, the tools will show here.",shNoT:"The method doesn't name a tool."},
+fr:{tR:"Recette",tDish:"Dressage",tItem:"Texture et usage",tAuto:"Ingrédients et ustensiles",kDish:"Plat",kItem:"Élément",kIs:"Cette recette est :",cSheet:"Avec dressage",cDish:"Plats",cItem:"Éléments",shLay:"Ce qui entre et la texture apportée",shFl:"Les couches, de bas en haut",shSide:"De côté",shHt:"Environ {n} cm de haut. Les hauteurs sont doublées sur le dessin.",shPass:"Ordre au passe",shTools:"Ustensiles",shId:"Profil",shUse:"Façons de le dresser",shBad:"Ce qui le rate",shGo:"Va avec ces plats",shWhy:"Pourquoi ça marche",shFoot:"Quantités, temps et températures viennent de la recette. Tailles d'assiette, douilles, textures et accords sont des propositions à essayer.",shAuto:"Les ustensiles sont repérés automatiquement dans la préparation, il peut en manquer.",shNoM:"Aucune préparation n'est écrite. Dès qu'elle le sera, les ustensiles apparaîtront ici.",shNoT:"La préparation ne cite aucun ustensile."},
+sr:{tR:"Recept",tDish:"Serviranje",tItem:"Tekstura i upotreba",tAuto:"Sastojci i alat",kDish:"Jelo",kItem:"Komponenta",kIs:"Ovaj recept je:",cSheet:"Sa serviranjem",cDish:"Jela",cItem:"Komponente",shLay:"Šta ide unutra i koju teksturu daje",shFl:"Slojevi, odozdo nagore",shSide:"Sa strane",shHt:"Visina oko {n} cm. Na crtežu su visine duplirane.",shPass:"Redosled na pasu",shTools:"Alat",shId:"Profil",shUse:"Načini da dođe na tanjir",shBad:"Šta ga kvari",shGo:"Ide uz ova jela",shWhy:"Zašto radi",shFoot:"Količine, vremena i temperature su iz recepta. Veličine tanjira, dizne, teksture i kombinacije su predlozi za probu.",shAuto:"Alat se automatski izvlači iz pripreme, pa nešto može da nedostaje.",shNoM:"Priprema nije zapisana. Kad bude, alat će se pojaviti ovde.",shNoT:"Priprema ne pominje alat."},
+ja:{tR:"レシピ",tDish:"盛り付け",tItem:"食感と使い方",tAuto:"材料と道具",kDish:"料理",kItem:"パーツ",kIs:"このレシピは：",cSheet:"盛り付けあり",cDish:"料理",cItem:"パーツ",shLay:"構成と食感",shFl:"下から順の層",shSide:"横から",shHt:"高さ約{n} cm。図では高さを2倍にしています。",shPass:"盛り付けの順番",shTools:"道具",shId:"特徴",shUse:"皿での使い方",shBad:"失敗のもと",shGo:"合う料理",shWhy:"なぜ合うのか",shFoot:"分量・時間・温度はレシピのものです。皿の大きさ、口金、食感、組み合わせは提案です。",shAuto:"道具は作り方から自動で拾っているため、抜けがあるかもしれません。",shNoM:"作り方が書かれていません。書かれると、ここに道具が表示されます。",shNoT:"作り方に道具の記載がありません。"}};
+for(const k in SHT)Object.assign(T[k],SHT[k]);
 
 const store={get(){try{return JSON.parse(localStorage.getItem('recipes-settings'))||{}}catch{return{}}},set(v){try{localStorage.setItem('recipes-settings',JSON.stringify(v))}catch{}}};
 const DEF={lang:'el',font:0,size:1,mode:'auto',col:0};
@@ -335,6 +365,7 @@ const clean=v=>({tr:v.tr===undefined?!!T[v.lang]&&v.lang!=='el':v.tr===true,lang
 let S=clean({...DEF,...store.get()});
 let all=[],loaded=false,q='',cat='',pick='',shown=48,openId=null,editId=null,busy=false,hits=[],tr=null;
 const NT={};
+const Z=window.Sheets;let cards={},vtab=0;const ZT={},PL={};
 let uid=null,mail='',me=null,people={},favs=new Set(),lists=[],inList={},hiddenCats=new Set(),lastLoad=0;
 const t=k=>T[S.lang][k]??T.en[k],ci=r=>{const i=CATS.indexOf(r.category);return i<0?15:i},cn=i=>t('k')[i];
 const loc=()=>S.lang==='sr'?'sr-Latn':S.lang,num=n=>n.toLocaleString(loc()),when=d=>new Date(d).toLocaleString(loc(),{dateStyle:'medium',timeStyle:'short'});
@@ -435,9 +466,11 @@ async function load(){
     const [R,P,V,L,M,H]=await Promise.all([pages(),ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,last_seen')),ok(sb.from('favorites').select('recipe_id').eq('user_id',id)),ok(sb.from('lists').select('*').order('created_at')),ok(sb.from('list_recipes').select('list_id,recipe_id')),ok(sb.from('member_category_restrictions').select('category').eq('user_id',id))]);
     if(uid!==id)return;
     all=R.map(index);people=Object.fromEntries(P.map(p=>[p.id,p]));favs=new Set(V.map(x=>x.recipe_id));lists=L;inList={};M.forEach(x=>(inList[x.list_id]??=new Set()).add(x.recipe_id));hiddenCats=new Set(admin()?[]:H.map(x=>x.category));
-    if(people[id])me=people[id];loaded=true;lastLoad=Date.now();$('fail').hidden=true;catOptions();draw();drawRole();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView();
+    if(people[id])me=people[id];loaded=true;lastLoad=Date.now();loadCards();$('fail').hidden=true;catOptions();draw();drawRole();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView();
   }catch(x){console.error(x);if(!loaded){$('grid').innerHTML='';$('fail').hidden=false}}
 }
+/* the sheets and the dish/component choices; the app works without them */
+async function loadCards(){if(!Z)return;const id=uid;try{const c={};for(let i=0;;i+=1000){const d=await ok(sb.from('recipe_cards').select('recipe_id,kind,sheet').order('recipe_id').range(i,i+999));d.forEach(x=>c[x.recipe_id]=x);if(d.length<1000)break}if(uid!==id)return;cards=c;for(const k in PL)delete PL[k];draw();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView()}catch(x){console.error(x)}}
 async function pages(){let a=[];for(let i=0;;i+=1000){const d=await ok(sb.from('recipes').select('id,recipe_name,category,ingredients,method,yield_or_portions,notes,source_attribution,seed,added_by,created_at,photos').order('recipe_name').order('id').range(i,i+999));a=a.concat(d);if(d.length<1000)return a}}
 $('retry').onclick=()=>{$('fail').hidden=true;load()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&loaded&&!busy&&Date.now()-lastLoad>120000)load()});
@@ -445,13 +478,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&load
 function index(r){r.ingredients=Array.isArray(r.ingredients)?r.ingredients.map(String):[];r.added_at=r.seed?null:r.created_at;r._n=norm(r.recipe_name);r._x=r._n+'\n'+norm(r.source_attribution)+'\n'+norm(r.ingredients.join('\n'));return r}
 /* "All" mixes the categories, newest additions first */
 function mix(a){const g=CATS.map(()=>[]),n=[];a.forEach(r=>r.added_at?n.push(r):g[ci(r)].push(r));n.sort((x,y)=>String(y.added_at).localeCompare(String(x.added_at)));for(let i=0;n.length<a.length;i++)g.forEach(x=>x[i]&&n.push(x[i]));return n}
-const art=(r,cls='art')=>{const i=ci(r),x=pics(r)[0];return `<span class="${cls}" style="background:${HUE[i]}">${ART[i]}${x?`<img src="${purl(x,1)}" alt="" loading="lazy">`:''}</span>`};
+const sheetOf=r=>{const s=cards[r?.id]?.sheet;return Z&&s&&typeof s==='object'&&(s.kind==='dish'?Array.isArray(s.layers):s.kind==='item'&&Array.isArray(s.hero))?s:null};
+const kindOf=r=>cards[r.id]?.kind||(r._k??=Z?Z.kind(r):'');
+/* a small picture of the finished plate, or of the component, for a recipe that has a sheet */
+const plate=r=>{const s=sheetOf(r);if(!s)return'';try{return PL[r.id]??=s.kind==='dish'?Z.plan(s,0,esc(r.recipe_name)):Z.mini({free:1,plate:{d:23},d:s.hero},esc(r.recipe_name))}catch(e){console.error(e);return PL[r.id]=''}};
+const art=(r,cls='art')=>{const i=ci(r),x=pics(r)[0],pl=x?'':plate(r);return `<span class="${cls}" style="background:${pl?Z.hx(sheetOf(r).bg,HUE[i]):HUE[i]}">${pl?`<span class="pl">${pl}</span>`:ART[i]}${x?`<img src="${purl(x,1)}" alt="" loading="lazy">`:''}</span>`};
 const HEART='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 20.5C5 15 2.5 11.500 2.500 8.200 2.500 5.300 4.700 3.500 7.200 3.500c2 0 3.700 1.100 4.800 3 1.100-1.900 2.800-3 4.800-3 2.500 0 4.700 1.800 4.700 4.700 0 3.300-2.500 6.800-9.500 12.300z" fill="FILL" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>';
 const heart=f=>HEART.replace('FILL',f?'#e4384f':'none');
 function draw(){
   if(!loaded)return;
-  if(pick&&pick!=='fav'&&!lists.some(x=>x.id===pick))pick='';
-  const base=pick==='fav'?all.filter(r=>favs.has(r.id)):pick?all.filter(r=>inList[pick]?.has(r.id)):all;
+  if(pick&&!['fav','sheet','dish','item'].includes(pick)&&!lists.some(x=>x.id===pick))pick='';
+  const base=pick==='fav'?all.filter(r=>favs.has(r.id)):pick==='sheet'?all.filter(sheetOf):pick==='dish'||pick==='item'?all.filter(r=>kindOf(r)===pick):pick?all.filter(r=>inList[pick]?.has(r.id)):all;
   const w=norm(q).split(/\s+/).filter(Boolean),m=base.filter(r=>w.every(x=>r._x.includes(x)||norm(NT[S.lang]?.[r.id]).includes(x)));
   const n={};m.forEach(r=>{const c=ci(r);n[c]=(n[c]||0)+1});
   hits=cat===''?m:m.filter(r=>ci(r)===cat);
@@ -459,7 +496,7 @@ function draw(){
   if(w.length)hits=[...hits].sort((a,b)=>w.every(x=>b._n.includes(x))-w.every(x=>a._n.includes(x)));
   const sc=$('cats').scrollLeft,sl=$('lists').scrollLeft;
   $('cats').innerHTML=`<button type="button" data-c="" aria-pressed="${cat===''}" style="padding-left:16px">${esc(t('all'))} <small>${num(m.length)}</small></button>`+CATS.map((c,i)=>n[i]||cat===i?`<button type="button" data-c="${i}" aria-pressed="${cat===i}"><i style="background:${HUE[i]}">${ART[i]}</i>${esc(cn(i))} <small>${num(n[i]||0)}</small></button>`:'').join('');
-  $('lists').innerHTML=`<button type="button" data-g="fav" aria-pressed="${pick==='fav'}">${heart(1)}${esc(t('fav'))} <small>${num(all.filter(r=>favs.has(r.id)).length)}</small></button>`+lists.map(x=>`<button type="button" data-g="${esc(x.id)}" aria-pressed="${pick===x.id}">${esc(x.name)} <small>${num(all.filter(r=>inList[x.id]?.has(r.id)).length)}</small></button>`).join('')+`<button type="button" data-g="new">+ ${esc(t('newList'))}</button>`;
+  $('lists').innerHTML=`<button type="button" data-g="fav" aria-pressed="${pick==='fav'}">${heart(1)}${esc(t('fav'))} <small>${num(all.filter(r=>favs.has(r.id)).length)}</small></button>`+(Z?[['sheet','cSheet',all.filter(sheetOf).length],['dish','cDish',all.filter(r=>kindOf(r)==='dish').length],['item','cItem',all.filter(r=>kindOf(r)==='item').length]].map(([g,k,m])=>m?`<button type="button" data-g="${g}" aria-pressed="${pick===g}">${esc(t(k))} <small>${num(m)}</small></button>`:'').join(''):'')+lists.map(x=>`<button type="button" data-g="${esc(x.id)}" aria-pressed="${pick===x.id}">${esc(x.name)} <small>${num(all.filter(r=>inList[x.id]?.has(r.id)).length)}</small></button>`).join('')+`<button type="button" data-g="new">+ ${esc(t('newList'))}</button>`;
   $('cats').scrollLeft=sc;$('lists').scrollLeft=sl;
   const L=lists.find(x=>x.id===pick),own=L&&(admin()||L.created_by===uid);$('lbar').hidden=!own;
   $('count').textContent=t('count').replace('{n}',num(hits.length));
@@ -519,21 +556,53 @@ $('out').onclick=()=>sb.auth.signOut();
 
 /* ---- one recipe ---- */
 const find=id=>all.find(r=>r.id===id);
-function openView(id){openId=id;tr=null;drawView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0;if(S.tr)translate(S.lang,true);sb.from('recipe_views').insert({recipe_id:id,user_id:uid}).then(()=>{})}
+function openView(id){openId=id;tr=null;vtab=pick==='sheet'&&sheetOf(find(id))?1:0;drawView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0;if(S.tr)translate(S.lang,true);sb.from('recipe_views').insert({recipe_id:id,user_id:uid}).then(()=>{})}
 const mark=()=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="190"><text x="140" y="100" transform="rotate(-28 140 100)" font-family="sans-serif" font-size="14" fill="#888" text-anchor="middle">${esc(nameOf(me))}</text></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(s)}")`};
 const TL={el:'Ελληνικά',en:'English',fr:'Français',it:'Italiano',sr:'Srpski',ja:'日本語'};
 function drawView(){
   const r=find(openId);if(!r){$('view').close();return}
   const i=ci(r),P=pics(r),ed=canEdit(r),hero=$('view').querySelector('.hero'),sl=hero?.scrollLeft||0,st=$('view').scrollTop,x=tr?.v||r,tl=!!tr?.v,b=(a,k,c='btn')=>`<button class="${c}" type="button" data-a="${a}">${esc(t(k))}</button>`;
-  const ing=x.ingredients||[],m=(x.method||'').trim(),y=(r.yield_or_portions||'').trim(),no=(x.notes||'').trim(),by=r.added_by&&people[r.added_by];
+  const sh=sheetOf(r),kd=kindOf(r),pl=P.length?'':plate(r),ing=x.ingredients||[],m=(x.method||'').trim(),y=(r.yield_or_portions||'').trim(),no=(x.notes||'').trim(),by=r.added_by&&people[r.added_by];
   $('view').innerHTML=`<div class="bar"><h2 style="font-size:1rem">${esc(cn(i))}</h2><button class="btn round" type="button" data-a="fav" aria-pressed="${favs.has(r.id)}" aria-label="${esc(t('fav'))}">${heart(favs.has(r.id))}</button><button class="btn round" type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
-  <div class="hero">${P.length?P.map((p,j)=>`<figure><img src="${purl(p)}" alt="${esc(r.recipe_name)}">${ed?`<div class="ph">${j?`<button class="btn" type="button" data-a="cover" data-p="${p}">${esc(t('cover'))}</button>`:''}<button class="btn" type="button" data-a="rm" data-p="${p}">${esc(t('rmPhoto'))}</button></div>`:''}</figure>`).join(''):`<figure class="short" style="background:${HUE[i]}">${ART[i]}</figure>`}</div>
-  <div class="in"${admin()?'':` style='position:relative'`}>${admin()?'':`<div class="wm" style='background-image:${mark()}'></div>`}<h2 id="vname">${esc(r.recipe_name||'—')}</h2>${tl&&norm(x.recipe_name)!==norm(r.recipe_name)?`<p class="tn">${esc(x.recipe_name)}</p>`:''}<p class="meta">${esc([src(r),y&&t('yield')+': '+y,by&&t('by').replace('{n}',nameOf(by))].filter(Boolean).join(' · '))}</p>
-  <div class="row">${ed?`<button class="btn main" type="button" data-a="photo" ${busy?'disabled':''}>${esc(t(busy?'uploading':'addPhoto'))}</button>`:''}${b('list','toList')}${ed?b('edit','edit'):''}${canDel(r)?b('del','del'):''}${b('report','report')}</div>
+  <div class="hero"${vtab?' hidden':''}>${pl?`<figure class="plate" style="background:${Z.hx(sh.bg,HUE[i])}">${pl}</figure>`:P.length?P.map((p,j)=>`<figure><img src="${purl(p)}" alt="${esc(r.recipe_name)}">${ed?`<div class="ph">${j?`<button class="btn" type="button" data-a="cover" data-p="${p}">${esc(t('cover'))}</button>`:''}<button class="btn" type="button" data-a="rm" data-p="${p}">${esc(t('rmPhoto'))}</button></div>`:''}</figure>`).join(''):`<figure class="short" style="background:${HUE[i]}">${ART[i]}</figure>`}</div>
+  <div class="in"${admin()?'':` style='position:relative'`}>${admin()?'':`<div class="wm" style='background-image:${mark()}'></div>`}<h2 id="vname">${esc(r.recipe_name||'—')}</h2>${tl&&norm(x.recipe_name)!==norm(r.recipe_name)?`<p class="tn">${esc(x.recipe_name)}</p>`:''}<p class="meta">${kd?`<span class="pill">${esc(t(kd==='dish'?'kDish':'kItem'))}</span>`:''}${esc([src(r),y&&t('yield')+': '+y,by&&t('by').replace('{n}',nameOf(by))].filter(Boolean).join(' · '))}</p>
+  ${Z?`<div class="tabs">${[['0','tR'],['1',sh?sh.kind==='dish'?'tDish':'tItem':'tAuto']].map(([k,n])=>`<button type="button" data-a="tab" data-v="${k}" aria-pressed="${vtab==k}">${esc(t(n))}</button>`).join('')}</div>`:''}
+  <div class="row"${vtab?' hidden':''}>${ed?`<button class="btn main" type="button" data-a="photo" ${busy?'disabled':''}>${esc(t(busy?'uploading':'addPhoto'))}</button>`:''}${b('list','toList')}${ed?b('edit','edit'):''}${canDel(r)?b('del','del'):''}${b('report','report')}</div>
   <label class="trl"><span>${esc(t('tr'))}</span><select id="trs"><option value="">${esc(t('orig'))}</option>${Object.entries(TL).map(([k,n])=>`<option value="${k}" ${tr?.to===k?'selected':''}>${n}</option>`).join('')}</select></label>${tr?`<p class="note" role="status" style="margin-top:10px">${esc(t(tr.same?'trSame':tr.v?'trNote2':'translating'))}</p>`:''}
-  <div class="cols"><section><h3>${esc(t('ing'))}</h3>${ing.length?`<ul>${ing.map((z,k)=>{const h=HEAD.exec(z.trim()),o=tl&&norm(z)!==norm(r.ingredients[k])?`<small>${esc((HEAD.exec(r.ingredients[k].trim())||[,r.ingredients[k]])[1])}</small>`:'';return `<li${h?' class="h"':''}>${esc(h?h[1]:z)}${o}</li>`}).join('')}</ul>`:`<p class="none">${esc(t('noIng'))}</p>`}</section>
-  <section><h3>${esc(t('method'))}</h3>${m?`<p class="pre">${esc(m)}</p>`:`<p class="none">${esc(t('noMethod'))}</p>`}${no?`<div class="note"><h3>${esc(t('notes'))}</h3><p class="pre">${esc(no)}</p></div>`:''}</section></div></div>`;
+  ${vtab?sheetHTML(r,x,tl):`<div class="cols"><section><h3>${esc(t('ing'))}</h3>${ing.length?`<ul>${ing.map((z,k)=>{const h=HEAD.exec(z.trim()),o=tl&&norm(z)!==norm(r.ingredients[k])?`<small>${esc((HEAD.exec(r.ingredients[k].trim())||[,r.ingredients[k]])[1])}</small>`:'';return `<li${h?' class="h"':''}>${esc(h?h[1]:z)}${o}</li>`}).join('')}</ul>`:`<p class="none">${esc(t('noIng'))}</p>`}</section>
+  <section><h3>${esc(t('method'))}</h3>${m?`<p class="pre">${esc(m)}</p>`:`<p class="none">${esc(t('noMethod'))}</p>`}${no?`<div class="note"><h3>${esc(t('notes'))}</h3><p class="pre">${esc(no)}</p></div>`:''}</section></div>`}</div>`;
   const h=$('view').querySelector('.hero');h.scrollLeft=sl;$('view').scrollTop=st;
+}
+/* the sheet's own words, as [owner, key] pairs, so that they can be translated in one go */
+function wordsOf(s){const o=[],add=(a,...k)=>k.forEach(i=>a&&typeof a[i]==='string'&&a[i]&&o.push([a,i])),L=x=>Array.isArray(x)?x:[];
+  add(s.plate,'n','q');L(s.layers).forEach(x=>add(x,'n','t','q'));L(s.steps).forEach((_,i)=>add(s.steps,i));L(s.bad).forEach((_,i)=>add(s.bad,i));L(s.tools).forEach(x=>add(x,1));add(s,'why');
+  L(s.facts).forEach(x=>add(x,0,1));add(s.test,'t');L(s.test?.a).forEach(x=>add(x,2,3));L(s.uses).forEach(x=>add(x,'n','t'));L(s.goes).forEach(x=>add(x,0,1));return o}
+function sheetIn(r,s){
+  const to=tr?.to||S.lang,key=r.id+to;if(to==='el')return s;if(ZT[key]?.src===s)return ZT[key].v;
+  const v=structuredClone(s),W=wordsOf(v),job=ZT[key]={src:s,v:s};
+  lines(W.map(([a,k])=>a[k].replace(/\n/g,' ')),to).then(R=>{W.forEach(([a,k],i)=>a[k]=R[i]);job.v=v;if(openId===r.id&&vtab)drawView()}).catch(e=>{console.error(e);toast(t('trFail'))});
+  return s;
+}
+function sheetHTML(r,x,tl){try{return sheetBody(r,x,tl,sheetOf(r))}catch(e){console.error(e);return sheetBody(r,x,tl,null)}}
+function sheetBody(r,x,tl,s0){
+  const i=ci(r),s=s0&&sheetIn(r,s0),A=v=>Array.isArray(v)?v:[],tile=(p,a,b)=>`<div><span>${p}</span>${a?`<b>${esc(a)}</b>`:''}${b?`<small>${esc(b)}</small>`:''}</div>`,ol=a=>`<ol class="sq">${A(a).map((z,k)=>`<li><b>${k+1}</b><span>${esc(z)}</span></li>`).join('')}</ol>`,pn=(h,b)=>b?`<section class="pn"><h3>${esc(h)}</h3>${b}</section>`:'';
+  let g='',open=false;r.ingredients.forEach((z,k)=>{const raw=z.trim(),hd=HEAD.exec(raw)||(/^[^\d]{3,70}:$/.test(raw)?[,raw.slice(0,-1)]:null),c=x.ingredients?.[k]??z;if(!raw)return;
+    if(hd){if(open)g+='</div>';open=false;g+=`<h4>${esc((HEAD.exec(c.trim())||[,c])[1])}</h4>`;return}
+    if(!open){g+='<div class="ob">';open=true}g+=`<div><span>${Z.ing(z).s}</span>${esc(c)}${tl&&norm(c)!==norm(z)?`<small>${esc(z)}</small>`:''}</div>`});if(open)g+='</div>';
+  const m=(r.method||'').trim(),au=s?[]:Z.tools(m),TL2=s?A(s.tools).map(z=>tile(Z.toolPic(z[0],z[2]),Z.toolName(z[0],S.lang),z[1])):au.map(k=>tile(Z.toolPic(k),Z.toolName(k,S.lang)));
+  const tl2=pn(t('shTools'),TL2.length?`<div class="ob tl">${TL2.join('')}</div>${s?'':`<p class="ft" style="margin-top:14px">${esc(t('shAuto'))}</p>`}`:`<p>${esc(t(m?'shNoT':'shNoM'))}</p>`),ig=pn(t('ing'),g||`<p>${esc(t('noIng'))}</p>`);
+  let b='';
+  if(s?.kind==='dish'){
+    const N=A(s.layers).slice(0,9);
+    b=`<div class="two"><div>${Z.plan(s,1,esc(r.recipe_name))}</div><div><h3>${esc(t('shLay'))}</h3><div class="lg">${N.map((z,k)=>`<div><span class="no">${k+1}</span><i style="background:${Z.hx(z.c)}"></i><span><b>${esc(z.n)}</b>${esc(z.t)}</span></div>`).join('')}</div></div></div>
+    <section class="pn two t"><div><h3>${esc(t('shFl'))}</h3><div class="fl">${N.map((z,k)=>[z,k]).reverse().map(([z,k])=>`${Z.floor(z,s.plate)}<div><span class="no">${k+1}</span><span><b>${esc(z.n)}</b><small>${esc(z.q)}</small></span></div>`).join('')}${Z.floor(null,s.plate)}<div><span><b>${esc(s.plate?.n)}</b><small>${esc(s.plate?.q)}</small></span></div></div></div>
+    <div><h3>${esc(t('shSide'))}</h3>${Z.side(s,'')}${s.ht?`<p class="ft" style="margin:8px 0 22px">${esc(t('shHt').replace('{n}',num(+s.ht||0)))}</p>`:''}<h3>${esc(t('shPass'))}</h3>${ol(s.steps)}</div></section>${tl2}${ig}${s.why?`<p><b>${esc(t('shWhy'))}:</b> ${esc(s.why)}</p>`:''}`;
+  }else if(s){
+    b=`<div class="two"><div>${Z.mini({free:1,plate:{d:23},d:s.hero},esc(r.recipe_name))}</div><div><h3>${esc(t('shId'))}</h3><div class="fx">${A(s.facts).map(z=>`<div><b>${esc(z[0])}</b><span>${esc(z[1])}</span></div>`).join('')}</div></div></div>${ig}${tl2}
+    ${pn(s.test?.t||'',A(s.test?.a).length?`<div class="us">${s.test.a.map(z=>tile(Z.test(z[0],z[1],''),z[2],z[3])).join('')}</div>`:'')}${pn(t('shUse'),`<div class="us bgd">${A(s.uses).map(z=>tile(Z.mini(z,''),z.n,z.t)).join('')}</div>`)}
+    <section class="pn two t"><div><h3>${esc(t('shBad'))}</h3>${ol(s.bad)}</div><div><h3>${esc(t('shGo'))}</h3><div class="go">${A(s.goes).map(z=>`<div><b>${esc(z[0])}</b>${esc(z[1])}</div>`).join('')}</div></div></section>`;
+  }else b=ig+tl2;
+  return `<div id="sheet" style="--shb:${s?Z.hx(s.bg,HUE[i]):HUE[i]}">${b}${s?`<p class="ft">${esc(t('shFoot'))}</p>`:''}</div>${!s&&canEdit(r)?`<div class="kd"><span>${esc(t('kIs'))}</span>${[['dish','kDish'],['item','kItem']].map(([k,n])=>`<button class="btn${kindOf(r)===k?' main':''}" type="button" data-a="kind" data-v="${k}" aria-pressed="${kindOf(r)===k}">${esc(t(n))}</button>`).join('')}</div>`:''}`;
 }
 $('view').addEventListener('close',()=>{openId=null;tr=null});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){const d=b.closest('dialog');d===$('form')?leaveForm():d.close()}else if(e.target===$('view')||e.target===$('set')||e.target===$('box'))e.target.close()});
@@ -582,13 +651,15 @@ async function nameCards(){
   try{const R=await lines(W.map(r=>r.recipe_name.replace(/\n/g,' ')),to);W.forEach((r,i)=>N[r.id]=norm(R[i])===norm(r.recipe_name)?'':R[i])}catch{W.forEach(r=>N[r.id]='')}
   naming=false;if(to===S.lang&&S.tr){$('grid').querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]||'');nameCards()}
 }
-const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id)drawView()});
+const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id)drawView()});
 const wipe=P=>P.length&&sb.storage.from('recipe-photos').remove(P.flatMap(p=>[p,p.replace('.jpg','_s.jpg')])).catch(()=>{});
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=openId,r=find(id),a=b.dataset.a;if(!r)return;
   if(a==='fav'){const was=favs.has(id);was?favs.delete(id):favs.add(id);drawView();draw();const F=sb.from('favorites');try{await ok(was?F.delete().eq('user_id',uid).eq('recipe_id',id):F.upsert({user_id:uid,recipe_id:id},{onConflict:'user_id,recipe_id',ignoreDuplicates:true}))}catch(x){was?favs.add(id):favs.delete(id);draw();if(openId===id)drawView();toast(err(x))}}
   if(a==='list')listBox(id);if(a==='report')reportBox(r);
   if(a==='photo'){$('file').dataset.id=id;$('file').value='';$('file').click()}
+  if(a==='tab'){const v=+b.dataset.v;if(v!==vtab){vtab=v;drawView();$('view').querySelector('.tabs [aria-pressed=true]')?.focus({preventScroll:true})}return}
+  if(a==='kind'){const k=b.dataset.v,was=cards[id];if(kindOf(r)===k)return;cards[id]={...was,recipe_id:id,kind:k};drawView();draw();try{await ok(sb.from('recipe_cards').upsert({recipe_id:id,kind:k,updated_by:uid},{onConflict:'recipe_id'}).select('recipe_id'),1);toast(t('saved3'))}catch(x){if(was)cards[id]=was;else delete cards[id];draw();if(openId===id)drawView();toast(err(x))}return}
   if(a==='edit')openForm(id);
   if(a==='cover')save(id,{photos:[b.dataset.p,...pics(r).filter(x=>x!==b.dataset.p)]}).then(()=>{const h=$('view').querySelector('.hero');if(h)h.scrollLeft=0},x=>toast(err(x)));
   if(a==='rm')twice(b,t('rmSure'),async()=>{const x=b.dataset.p;try{await save(id,{photos:pics(r).filter(y=>y!==x)});wipe([x]);toast(t('photoRemoved'))}catch(y){toast(err(y))}});
@@ -678,7 +749,7 @@ else sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==='PASSWORD_RECOVERY')amode='recovery';
   const id=s?.user?.id||null;if(id===uid&&ev!=='INITIAL_SESSION'&&ev!=='PASSWORD_RECOVERY')return;
   uid=id;mail=s?.user?.email||'';
-  if(!id){trail.length=0;base=null;me=null;all=[];loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
+  if(!id){trail.length=0;base=null;me=null;all=[];cards={};loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
   setTimeout(enter,0);
 });
 }
