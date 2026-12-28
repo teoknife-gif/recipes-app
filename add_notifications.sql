@@ -1,5 +1,5 @@
 -- Notifications: what each person wants to be told about, how far they have read,
--- and a push when someone adds a recipe. Run once in Supabase.
+-- and a push when someone adds a recipe. Applied to the project on 2026-12-28.
 create table if not exists public.user_settings (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   push_team boolean not null default true,
