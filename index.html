@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recipes</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ff74b1">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#121010">
+<meta name="app-version" content="2026-12-28.1">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Recipes">
 <style>
-:root{color-scheme:light dark;--ac:#ff74b1;--fs:1;--font:"M PLUS Rounded 1c";
+:root{color-scheme:light dark;--ac:#f57f17;--top:#121010;--cream:#f7ebdc;--fs:1;--font:"M PLUS Rounded 1c";
 --fall:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
---bg:light-dark(#fff,#171115);--card:light-dark(#fff,#241a20);--soft:light-dark(#f7f1f4,#2e2229);--ink:light-dark(#1b1216,#fbf1f5);--dim:light-dark(#675a61,#c3b2ba);--line:light-dark(#e6dbe0,#43333b);
+--bg:light-dark(#fffaf3,#1a1715);--card:light-dark(#fff,#25211e);--soft:light-dark(#f5ebdd,#322c28);--ink:light-dark(#1d1613,#f7ebdc);--dim:light-dark(#66594d,#c6b8a8);--line:light-dark(#e8dccb,#463d36);
 --band:light-dark(var(--ac),color-mix(in oklab,var(--ac) 80%,#000));--onl:#1b1216;--ond:#1b1216;--on:light-dark(var(--onl),var(--ond))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
@@ -34,15 +35,16 @@ h1,h2,h3,p{margin:0}
 .warn{background:#c9203f!important;color:#fff!important}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.logo{width:46px;height:46px;border-radius:13px;flex:none}
+.logo{width:62px;height:auto;flex:none}
+.edge{display:block;width:100%;height:30px;color:var(--top);overflow:visible}
 .face{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;display:grid;place-items:center;background:var(--band);color:var(--on);font-weight:800}
 </style>
 </head>
 <body>
 <style>
-#auth{min-height:100vh;min-height:100dvh;background:var(--band);color:var(--on);display:grid;place-items:center;padding:24px 16px}
+#auth{min-height:100vh;min-height:100dvh;background:var(--top);color:var(--cream);display:grid;place-items:center;padding:24px 16px}
 #auth>div{width:min(430px,100%)}
-#auth .hd{display:flex;align-items:center;gap:14px;margin-bottom:18px}#auth .hd img{width:64px;height:64px;border-radius:18px}
+#auth .hd{display:grid;justify-items:center;gap:6px;margin-bottom:20px;text-align:center}#auth .hd img{width:min(190px,52vw);height:auto}#auth :focus-visible,header :focus-visible{outline-color:var(--ac)}#af :focus-visible{outline-color:var(--ink)}
 #auth h1{font-size:clamp(2rem,9vw,2.7rem);font-weight:800;line-height:1.05}
 #af{background:var(--card);color:var(--ink);border-radius:26px;padding:24px}
 #af h2{font-size:1.4rem;margin-bottom:16px}#af .main{width:100%;min-height:50px}
@@ -54,7 +56,7 @@ h1,h2,h3,p{margin:0}
 .wm{position:absolute;inset:0;opacity:.2;pointer-events:none}
 </style>
 <div id="auth" hidden><div>
-  <div class="hd"><img src="logo-mark.png" alt=""><h1 data-t="title">Συνταγές</h1></div>
+  <div class="hd"><img src="logo-mark.png?v=2" alt=""><h1 data-t="title">Συνταγές</h1></div>
   <form id="af" novalidate>
     <h2 id="atitle"></h2><p id="amsg" role="status" hidden></p>
     <label id="l-mail"><span class="lab" data-t="email"></span><input id="a-mail" type="email" autocomplete="email" inputmode="email"></label>
@@ -67,14 +69,16 @@ h1,h2,h3,p{margin:0}
 </div></div>
 <div id="app" hidden>
 <style>
-header{background:var(--band);color:var(--on);padding-block:18px 26px}
+header{background:var(--top);color:var(--cream);padding-block:max(16px,env(safe-area-inset-top)) 12px}
+header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:hover{background:#f7ebdc40;opacity:1}
+#add{background:var(--ac);color:var(--onl)}#add:hover{background:var(--ac);opacity:1;filter:brightness(1.08)}
 .top{display:flex;align-items:center;gap:10px}
 .top h1{flex:1;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
 .top .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .find{position:relative;margin-top:16px}
 .find svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:22px;color:#1b1216;pointer-events:none}
 #search{width:100%;min-height:56px;border:0;border-radius:20px;background:#fff;color:#1b1216;padding:0 56px 0 52px;font-size:max(16px,1.1rem)}
-#search::placeholder{color:#6b5d64;opacity:1}
+#search::placeholder{color:#6b5d50;opacity:1}
 #search::-webkit-search-cancel-button{display:none}
 #clear{position:absolute;right:6px;top:50%;translate:0 -50%;background:none;color:#1b1216}
 #clear svg{position:static;translate:none}
@@ -82,7 +86,7 @@ header{background:var(--band);color:var(--on);padding-block:18px 26px}
 </style>
 <header><div class="wrap">
   <div class="top">
-    <img class="logo" src="logo-mark.png" alt="">
+    <img class="logo" src="logo-mark.png?v=2" alt="">
     <h1 data-t="title">Recipes</h1>
     <button class="btn dark" id="add" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Add recipe</span></button>
     <button class="btn dark round" id="gear" type="button" data-l="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
@@ -93,12 +97,13 @@ header{background:var(--band);color:var(--on);padding-block:18px 26px}
     <button class="btn round" id="clear" type="button" data-l="clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 </div></header>
+<svg class="edge" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0-1H1200V6C1000-4 740 2 600 28 460 2 200-4 0 6Z" fill="currentColor"/><path d="M0 6C200-4 460 2 600 28" fill="none" stroke="var(--ac)" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M600 28C740 2 1000-4 1200 6" fill="none" stroke="light-dark(#dcc6aa,#f7ebdc)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
 
 <style>
 #cats{display:flex;gap:8px;overflow-x:auto;padding-block:16px 10px;scrollbar-width:thin}
 @media(min-width:900px){#cats{flex-wrap:wrap}}
 #cats button{flex:none;min-height:44px;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;background:var(--soft);padding:4px 14px 4px 5px;font-weight:700;font-size:.92rem}
-#cats button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#cats button[aria-pressed=true]{background:var(--ac);color:var(--onl)}
 #cats i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none}
 #cats i svg{width:27px;height:27px}
 #cats small{font-size:max(13px,.8rem);font-weight:500;opacity:.8}
@@ -124,9 +129,11 @@ header{background:var(--band);color:var(--on);padding-block:18px 26px}
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}#lbar{display:flex;flex-wrap:wrap;gap:8px}
 #none{text-align:center;padding:56px 16px;color:var(--dim)}#none b{display:block;font-size:1.3rem;color:var(--ink)}
 main{padding-bottom:72px}
-#toast{position:fixed;inset:auto auto 22px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5b4751}
+#newicon{display:flex;gap:14px;align-items:flex-start;margin:14px 0 0;border:1px solid var(--line)}#newicon img{border-radius:14px;flex:none}#newicon p{margin:4px 0 12px}
+#toast{position:fixed;inset:auto auto 22px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5c4d42}
 </style>
 <main class="wrap">
+  <div id="newicon" class="note" hidden><img src="apple-touch-icon.png?v=2" alt="" width="60" height="60"><div><b data-t="niT"></b><p data-t="niHow"></p><button class="btn main" type="button" id="niok" data-t="niOk"></button></div></div>
   <div id="cats"></div>
   <div id="lists"></div>
   <div class="cl"><p id="count" role="status"></p><div id="lbar" hidden><button class="btn" id="lren" type="button" data-t="rename"></button><button class="btn" id="ldel" type="button" data-t="delList"></button></div></div>
@@ -140,7 +147,7 @@ main{padding-bottom:72px}
 <style>
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:26px;width:min(900px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain}
 dialog#ask{width:min(380px,calc(100vw - 32px));height:fit-content;border-radius:26px;margin:auto}#ask h2{font-size:1.35rem}#ask .col{display:grid;gap:10px;margin-top:18px}
-dialog::backdrop{background:#1b1216b3}
+dialog::backdrop{background:#121010b8}
 #set,#form,#box{width:min(600px,calc(100vw - 32px))}
 @media(max-width:640px){dialog,#set,#form,#box{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
 .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
@@ -271,7 +278,7 @@ errFull:"The archive is full. Delete an old recipe first.",errBusy:"Too many cha
 readonly:"You can read the recipes here, but changes can't be saved in this view.",q:"The original photo was hard to read. Check the quantities.",
 lang:"Language",langNote:"This changes the menus. Recipes stay in the language they were written in.",font:"Font",size:"Text size",look:"Theme",auto:"Automatic",light:"Light",dark:"Dark",colour:"Colour",reset:"Reset settings",saved2:"Permission saved",setNote:"Settings are kept on this device only.",
 sFiles:"Personal files",sNote:"Handwritten notebook",sShot:"Screenshot",sBook:"Cookbook",sApp:"Added in the app",
-f:["Round","Clean","Bubbly","Book","Slab","Handwritten","Device font"],c:["Pink","Coral","Yellow","Mint","Sky blue","Orange","Red","Lime","Green","Turquoise","Navy","Lilac","Purple","Wine","Brown","Grey","Black"],own:"Pick your own colour",team:"Team and permissions",teamHow:"To add someone, press Share at the top of the page and invite them by email as Editor (on a Team plan, Contributor is better). They appear here once they open the app.",teamNote:"New people can add recipes and change only their own, until you choose otherwise. Anyone you invite as Viewer can only read.",teamNone:"Nobody else has opened the app yet.",rRead:"Only read",rAdd:"Add, change own",rAll:"Change everything",some:"Someone",mine:"Your access: {n}",by:"Added by {n}",denied:"You don't have permission to change this. Ask the owner of the app.",k:CATS.map(x=>x.replace("Mains - ",""))},
+f:["Round","Clean","Bubbly","Book","Slab","Handwritten","Device font"],c:["Orange","Coral","Yellow","Mint","Sky blue","Pink","Red","Lime","Green","Turquoise","Navy","Lilac","Purple","Wine","Brown","Grey","Black"],own:"Pick your own colour",team:"Team and permissions",teamHow:"To add someone, press Share at the top of the page and invite them by email as Editor (on a Team plan, Contributor is better). They appear here once they open the app.",teamNote:"New people can add recipes and change only their own, until you choose otherwise. Anyone you invite as Viewer can only read.",teamNone:"Nobody else has opened the app yet.",rRead:"Only read",rAdd:"Add, change own",rAll:"Change everything",some:"Someone",mine:"Your access: {n}",by:"Added by {n}",denied:"You don't have permission to change this. Ask the owner of the app.",k:CATS.map(x=>x.replace("Mains - ",""))},
 el:{title:"Συνταγές",add:"Νέα συνταγή",settings:"Ρυθμίσεις",search:"Ψάξε συνταγή ή υλικό",clear:"Καθαρισμός αναζήτησης",all:"Όλες",count:"{n} συνταγές",more:"Δες περισσότερες",none:"Δεν βρέθηκαν συνταγές",noneHint:"Δοκίμασε άλλη λέξη ή πάτησε «Όλες».",
 ing:"Υλικά",method:"Εκτέλεση",yield:"Μερίδες",notes:"Σημειώσεις",noIng:"Δεν έχουν γραφτεί υλικά.",noMethod:"Δεν έχει γραφτεί εκτέλεση.",edit:"Επεξεργασία",del:"Διαγραφή",delSure:"Πάτα ξανά για οριστική διαγραφή",close:"Κλείσιμο",cancel:"Άκυρο",
 addPhoto:"Πρόσθεσε φωτογραφία",uploading:"Ανεβαίνει η φωτογραφία…",photoSaved:"Η φωτογραφία αποθηκεύτηκε",photoFail:"Η φωτογραφία δεν αποθηκεύτηκε. Δοκίμασε ξανά.",photoType:"Το αρχείο δεν ανοίγει ως φωτογραφία. Δοκίμασε JPG ή PNG.",photoFull:"Ο χώρος για φωτογραφίες γέμισε. Αφαίρεσε πρώτα μερικές.",rmPhoto:"Αφαίρεση",rmSure:"Πάτα ξανά για αφαίρεση",cover:"Κάν' την εξώφυλλο",photoRemoved:"Η φωτογραφία αφαιρέθηκε",
@@ -280,7 +287,7 @@ errFull:"Το αρχείο γέμισε. Σβήσε πρώτα μια παλιά
 readonly:"Εδώ μπορείς να διαβάσεις τις συνταγές, αλλά όχι να αποθηκεύσεις αλλαγές.",q:"Η αρχική φωτογραφία δεν διαβαζόταν καλά. Έλεγξε τις ποσότητες.",
 lang:"Γλώσσα",langNote:"Αλλάζει τα μενού. Οι συνταγές μένουν στη γλώσσα που γράφτηκαν.",font:"Γραμματοσειρά",size:"Μέγεθος γραμμάτων",look:"Θέμα",auto:"Αυτόματο",light:"Φωτεινό",dark:"Σκούρο",colour:"Χρώμα",reset:"Επαναφορά ρυθμίσεων",saved2:"Το δικαίωμα αποθηκεύτηκε",setNote:"Οι ρυθμίσεις ισχύουν μόνο σε αυτή τη συσκευή.",
 sFiles:"Προσωπικά αρχεία",sNote:"Χειρόγραφο τετράδιο",sShot:"Στιγμιότυπο οθόνης",sBook:"Βιβλίο μαγειρικής",sApp:"Προστέθηκε στην εφαρμογή",
-f:["Στρογγυλή","Καθαρή","Φουσκωτή","Βιβλίου","Με πατούρες","Χειρόγραφη","Της συσκευής"],c:["Ροζ","Κοραλί","Κίτρινο","Μέντα","Γαλάζιο","Πορτοκαλί","Κόκκινο","Λαχανί","Πράσινο","Τιρκουάζ","Σκούρο μπλε","Λιλά","Μοβ","Μπορντό","Καφέ","Γκρι","Μαύρο"],own:"Διάλεξε δικό σου χρώμα",team:"Ομάδα και δικαιώματα",teamHow:"Για να βάλεις κάποιον, πάτα Share πάνω στη σελίδα και κάλεσέ τον με email ως Editor (σε πρόγραμμα Team, καλύτερα ως Contributor). Θα φανεί εδώ μόλις ανοίξει την εφαρμογή.",teamNote:"Οι νέοι προσθέτουν συνταγές και αλλάζουν μόνο τις δικές τους, μέχρι να διαλέξεις κάτι άλλο. Όποιον καλέσεις ως Viewer μπορεί μόνο να διαβάζει.",teamNone:"Δεν έχει ανοίξει ακόμα κάποιος άλλος την εφαρμογή.",rRead:"Μόνο διαβάζει",rAdd:"Προσθέτει, αλλάζει τις δικές του",rAll:"Αλλάζει τα πάντα",some:"Κάποιος",mine:"Η πρόσβασή σου: {n}",by:"Από: {n}",denied:"Δεν έχεις δικαίωμα να το αλλάξεις. Ρώτα τον ιδιοκτήτη της εφαρμογής.",k:["Ορεκτικά","Σαλάτες","Σούπες","Κρέας","Ψάρι & θαλασσινά","Πουλερικά","Ζυμαρικά & ρύζι","Σάλτσες & ντρέσινγκ","Συνοδευτικά & λαχανικά","Ψωμί & ζύμες","Ζαχαροπλαστική","Επιδόρπια","Πρωινό","Κοκτέιλ & ποτά","Αναφορά","Άλλα"]},
+f:["Στρογγυλή","Καθαρή","Φουσκωτή","Βιβλίου","Με πατούρες","Χειρόγραφη","Της συσκευής"],c:["Πορτοκαλί","Κοραλί","Κίτρινο","Μέντα","Γαλάζιο","Ροζ","Κόκκινο","Λαχανί","Πράσινο","Τιρκουάζ","Σκούρο μπλε","Λιλά","Μοβ","Μπορντό","Καφέ","Γκρι","Μαύρο"],own:"Διάλεξε δικό σου χρώμα",team:"Ομάδα και δικαιώματα",teamHow:"Για να βάλεις κάποιον, πάτα Share πάνω στη σελίδα και κάλεσέ τον με email ως Editor (σε πρόγραμμα Team, καλύτερα ως Contributor). Θα φανεί εδώ μόλις ανοίξει την εφαρμογή.",teamNote:"Οι νέοι προσθέτουν συνταγές και αλλάζουν μόνο τις δικές τους, μέχρι να διαλέξεις κάτι άλλο. Όποιον καλέσεις ως Viewer μπορεί μόνο να διαβάζει.",teamNone:"Δεν έχει ανοίξει ακόμα κάποιος άλλος την εφαρμογή.",rRead:"Μόνο διαβάζει",rAdd:"Προσθέτει, αλλάζει τις δικές του",rAll:"Αλλάζει τα πάντα",some:"Κάποιος",mine:"Η πρόσβασή σου: {n}",by:"Από: {n}",denied:"Δεν έχεις δικαίωμα να το αλλάξεις. Ρώτα τον ιδιοκτήτη της εφαρμογής.",k:["Ορεκτικά","Σαλάτες","Σούπες","Κρέας","Ψάρι & θαλασσινά","Πουλερικά","Ζυμαρικά & ρύζι","Σάλτσες & ντρέσινγκ","Συνοδευτικά & λαχανικά","Ψωμί & ζύμες","Ζαχαροπλαστική","Επιδόρπια","Πρωινό","Κοκτέιλ & ποτά","Αναφορά","Άλλα"]},
 fr:{title:"Recettes",add:"Ajouter une recette",settings:"Réglages",search:"Chercher une recette ou un ingrédient",clear:"Effacer la recherche",all:"Toutes",count:"{n} recettes",more:"Voir plus",none:"Aucune recette trouvée",noneHint:"Essayez un autre mot ou choisissez Toutes.",
 ing:"Ingrédients",method:"Préparation",yield:"Portions",notes:"Notes",noIng:"Aucun ingrédient noté.",noMethod:"Aucune préparation notée.",edit:"Modifier",del:"Supprimer",delSure:"Touchez encore pour supprimer définitivement",close:"Fermer",cancel:"Annuler",
 addPhoto:"Ajouter une photo",uploading:"Envoi de la photo…",photoSaved:"Photo enregistrée",photoFail:"La photo n'a pas été enregistrée. Réessayez.",photoType:"Ce fichier ne s'ouvre pas comme photo. Essayez JPG ou PNG.",photoFull:"L'espace photo est plein. Supprimez d'abord quelques photos.",rmPhoto:"Retirer la photo",rmSure:"Touchez encore pour retirer",cover:"Mettre en couverture",photoRemoved:"Photo retirée",
@@ -289,7 +296,7 @@ errFull:"L'archive est pleine. Supprimez d'abord une ancienne recette.",errBusy:
 readonly:"Vous pouvez lire les recettes ici, mais pas enregistrer de modifications.",q:"La photo d'origine était difficile à lire. Vérifiez les quantités.",
 lang:"Langue",langNote:"Change les menus. Les recettes restent dans leur langue d'origine.",font:"Police",size:"Taille du texte",look:"Thème",auto:"Automatique",light:"Clair",dark:"Sombre",colour:"Couleur",reset:"Réinitialiser les réglages",saved2:"Autorisation enregistrée",setNote:"Les réglages ne valent que pour cet appareil.",
 sFiles:"Fichiers personnels",sNote:"Carnet manuscrit",sShot:"Capture d'écran",sBook:"Livre de cuisine",sApp:"Ajoutée dans l'application",
-f:["Ronde","Nette","Bulle","Livre","À empattements","Manuscrite","De l'appareil"],c:["Rose","Corail","Jaune","Menthe","Bleu ciel","Orange","Rouge","Citron vert","Vert","Turquoise","Bleu marine","Lilas","Violet","Bordeaux","Marron","Gris","Noir"],own:"Choisir votre couleur",team:"Équipe et autorisations",teamHow:"Pour ajouter quelqu'un, touchez Share en haut de la page et invitez-le par e-mail comme Editor (avec un forfait Team, plutôt Contributor). Il apparaît ici dès qu'il ouvre l'application.",teamNote:"Les nouveaux peuvent ajouter des recettes et modifier seulement les leurs, sauf si vous en décidez autrement. Une personne invitée comme Viewer peut seulement lire.",teamNone:"Personne d'autre n'a encore ouvert l'application.",rRead:"Lecture seule",rAdd:"Ajouter, modifier les siennes",rAll:"Tout modifier",some:"Quelqu'un",mine:"Votre accès : {n}",by:"Ajoutée par {n}",denied:"Vous n'avez pas l'autorisation de modifier ceci. Demandez au propriétaire de l'application.",k:["Entrées","Salades","Soupes","Viandes","Poissons & fruits de mer","Volailles","Pâtes & riz","Sauces & vinaigrettes","Accompagnements & légumes","Pains & pâtes à pain","Pâtisseries","Desserts","Petit déjeuner","Cocktails & boissons","Références","Autres"]},
+f:["Ronde","Nette","Bulle","Livre","À empattements","Manuscrite","De l'appareil"],c:["Orange","Corail","Jaune","Menthe","Bleu ciel","Rose","Rouge","Citron vert","Vert","Turquoise","Bleu marine","Lilas","Violet","Bordeaux","Marron","Gris","Noir"],own:"Choisir votre couleur",team:"Équipe et autorisations",teamHow:"Pour ajouter quelqu'un, touchez Share en haut de la page et invitez-le par e-mail comme Editor (avec un forfait Team, plutôt Contributor). Il apparaît ici dès qu'il ouvre l'application.",teamNote:"Les nouveaux peuvent ajouter des recettes et modifier seulement les leurs, sauf si vous en décidez autrement. Une personne invitée comme Viewer peut seulement lire.",teamNone:"Personne d'autre n'a encore ouvert l'application.",rRead:"Lecture seule",rAdd:"Ajouter, modifier les siennes",rAll:"Tout modifier",some:"Quelqu'un",mine:"Votre accès : {n}",by:"Ajoutée par {n}",denied:"Vous n'avez pas l'autorisation de modifier ceci. Demandez au propriétaire de l'application.",k:["Entrées","Salades","Soupes","Viandes","Poissons & fruits de mer","Volailles","Pâtes & riz","Sauces & vinaigrettes","Accompagnements & légumes","Pains & pâtes à pain","Pâtisseries","Desserts","Petit déjeuner","Cocktails & boissons","Références","Autres"]},
 sr:{title:"Recepti",add:"Dodaj recept",settings:"Podešavanja",search:"Traži recept ili sastojak",clear:"Obriši pretragu",all:"Svi",count:"Recepata: {n}",more:"Prikaži još",none:"Nema pronađenih recepata",noneHint:"Probaj drugu reč ili izaberi Svi.",
 ing:"Sastojci",method:"Priprema",yield:"Porcije",notes:"Napomene",noIng:"Sastojci nisu zapisani.",noMethod:"Priprema nije zapisana.",edit:"Izmeni",del:"Obriši",delSure:"Dodirni ponovo za trajno brisanje",close:"Zatvori",cancel:"Otkaži",
 addPhoto:"Dodaj fotografiju",uploading:"Fotografija se otprema…",photoSaved:"Fotografija je sačuvana",photoFail:"Fotografija nije sačuvana. Pokušaj ponovo.",photoType:"Ova datoteka ne može da se otvori kao fotografija. Probaj JPG ili PNG.",photoFull:"Prostor za fotografije je pun. Prvo ukloni neke.",rmPhoto:"Ukloni fotografiju",rmSure:"Dodirni ponovo za uklanjanje",cover:"Postavi kao naslovnu",photoRemoved:"Fotografija je uklonjena",
@@ -298,7 +305,7 @@ errFull:"Arhiva je puna. Prvo obriši neki stari recept.",errBusy:"Previše izme
 readonly:"Ovde možeš da čitaš recepte, ali ne i da sačuvaš izmene.",q:"Originalna fotografija je bila teško čitljiva. Proveri količine.",
 lang:"Jezik",langNote:"Menja jezik menija. Recepti ostaju na jeziku na kom su napisani.",font:"Font",size:"Veličina teksta",look:"Tema",auto:"Automatski",light:"Svetla",dark:"Tamna",colour:"Boja",reset:"Vrati podešavanja",saved2:"Dozvola je sačuvana",setNote:"Podešavanja važe samo na ovom uređaju.",
 sFiles:"Lične datoteke",sNote:"Rukom pisana sveska",sShot:"Snimak ekrana",sBook:"Kuvar",sApp:"Dodato u aplikaciji",
-f:["Zaobljen","Čist","Mehurasti","Knjiški","Sa serifima","Rukopis","Font uređaja"],c:["Roze","Koral","Žuta","Menta","Nebeskoplava","Narandžasta","Crvena","Limeta","Zelena","Tirkizna","Teget","Lila","Ljubičasta","Bordo","Braon","Siva","Crna"],own:"Izaberi svoju boju",team:"Tim i dozvole",teamHow:"Da dodaš nekoga, pritisni Share na vrhu stranice i pozovi ga e-poštom kao Editor (uz Team paket bolje kao Contributor). Pojaviće se ovde kad otvori aplikaciju.",teamNote:"Novi članovi dodaju recepte i menjaju samo svoje, dok ne izabereš drugačije. Ko je pozvan kao Viewer može samo da čita.",teamNone:"Još niko drugi nije otvorio aplikaciju.",rRead:"Samo čita",rAdd:"Dodaje i menja svoje",rAll:"Menja sve",some:"Neko",mine:"Tvoj pristup: {n}",by:"Autor: {n}",denied:"Nemaš dozvolu da ovo menjaš. Pitaj vlasnika aplikacije.",k:["Predjela","Salate","Supe","Meso","Riba i morski plodovi","Živina","Testenine i pirinač","Sosovi i prelivi","Prilozi i povrće","Hleb i testa","Peciva i slatkiši","Dezerti","Doručak","Kokteli i pića","Referenca","Ostalo"]},
+f:["Zaobljen","Čist","Mehurasti","Knjiški","Sa serifima","Rukopis","Font uređaja"],c:["Narandžasta","Koral","Žuta","Menta","Nebeskoplava","Roze","Crvena","Limeta","Zelena","Tirkizna","Teget","Lila","Ljubičasta","Bordo","Braon","Siva","Crna"],own:"Izaberi svoju boju",team:"Tim i dozvole",teamHow:"Da dodaš nekoga, pritisni Share na vrhu stranice i pozovi ga e-poštom kao Editor (uz Team paket bolje kao Contributor). Pojaviće se ovde kad otvori aplikaciju.",teamNote:"Novi članovi dodaju recepte i menjaju samo svoje, dok ne izabereš drugačije. Ko je pozvan kao Viewer može samo da čita.",teamNone:"Još niko drugi nije otvorio aplikaciju.",rRead:"Samo čita",rAdd:"Dodaje i menja svoje",rAll:"Menja sve",some:"Neko",mine:"Tvoj pristup: {n}",by:"Autor: {n}",denied:"Nemaš dozvolu da ovo menjaš. Pitaj vlasnika aplikacije.",k:["Predjela","Salate","Supe","Meso","Riba i morski plodovi","Živina","Testenine i pirinač","Sosovi i prelivi","Prilozi i povrće","Hleb i testa","Peciva i slatkiši","Dezerti","Doručak","Kokteli i pića","Referenca","Ostalo"]},
 ja:{title:"レシピ",add:"レシピを追加",settings:"設定",search:"レシピ名や材料で検索",clear:"検索をクリア",all:"すべて",count:"{n}件のレシピ",more:"もっと見る",none:"レシピが見つかりません",noneHint:"別の言葉で検索するか、「すべて」を選んでください。",
 ing:"材料",method:"作り方",yield:"分量",notes:"メモ",noIng:"材料の記載がありません。",noMethod:"作り方の記載がありません。",edit:"編集",del:"削除",delSure:"もう一度押すと完全に削除します",close:"閉じる",cancel:"キャンセル",
 addPhoto:"写真を追加",uploading:"写真をアップロード中…",photoSaved:"写真を保存しました",photoFail:"写真を保存できませんでした。もう一度お試しください。",photoType:"このファイルは写真として開けません。JPGかPNGをお試しください。",photoFull:"写真の保存容量がいっぱいです。先に写真を削除してください。",rmPhoto:"写真を削除",rmSure:"もう一度押すと削除します",cover:"表紙にする",photoRemoved:"写真を削除しました",
@@ -307,9 +314,9 @@ errFull:"保存数が上限に達しました。古いレシピを削除して�
 readonly:"この画面ではレシピの閲覧のみできます。変更は保存できません。",q:"元の写真が読みにくいため、分量を確認してください。",
 lang:"言語",langNote:"メニューの言語が変わります。レシピは書かれた言語のまま表示されます。",font:"フォント",size:"文字の大きさ",look:"テーマ",auto:"自動",light:"ライト",dark:"ダーク",colour:"色",reset:"設定をリセット",saved2:"権限を保存しました",setNote:"設定はこの端末にのみ保存されます。",
 sFiles:"個人ファイル",sNote:"手書きノート",sShot:"スクリーンショット",sBook:"料理本",sApp:"アプリで追加",
-f:["まるみ","すっきり","ぷっくり","本","スラブ","手書き","端末のフォント"],c:["ピンク","コーラル","イエロー","ミント","スカイブルー","オレンジ","レッド","ライム","グリーン","ターコイズ","ネイビー","ライラック","パープル","ワインレッド","ブラウン","グレー","ブラック"],own:"好きな色を選ぶ",team:"チームと権限",teamHow:"メンバーを追加するには、ページ上部のShareを押し、メールでEditorとして招待します(Teamプランの場合はContributorがおすすめです)。アプリを開いた人がここに表示されます。",teamNote:"新しいメンバーは、レシピの追加と自分のレシピの変更ができます。権限はここで変更できます。Viewerとして招待した人は閲覧のみです。",teamNone:"まだ他の人はアプリを開いていません。",rRead:"閲覧のみ",rAdd:"追加・自分のレシピを変更",rAll:"すべて変更",some:"メンバー",mine:"あなたの権限：{n}",by:"追加した人：{n}",denied:"変更する権限がありません。アプリのオーナーに確認してください。",k:["前菜","サラダ","スープ","肉料理","魚介料理","鶏・家禽料理","パスタ・米","ソース・ドレッシング","付け合わせ・野菜","パン・生地","焼き菓子・スイーツ","デザート","朝食","カクテル・飲み物","参考資料","その他"]}};
+f:["まるみ","すっきり","ぷっくり","本","スラブ","手書き","端末のフォント"],c:["オレンジ","コーラル","イエロー","ミント","スカイブルー","ピンク","レッド","ライム","グリーン","ターコイズ","ネイビー","ライラック","パープル","ワインレッド","ブラウン","グレー","ブラック"],own:"好きな色を選ぶ",team:"チームと権限",teamHow:"メンバーを追加するには、ページ上部のShareを押し、メールでEditorとして招待します(Teamプランの場合はContributorがおすすめです)。アプリを開いた人がここに表示されます。",teamNote:"新しいメンバーは、レシピの追加と自分のレシピの変更ができます。権限はここで変更できます。Viewerとして招待した人は閲覧のみです。",teamNone:"まだ他の人はアプリを開いていません。",rRead:"閲覧のみ",rAdd:"追加・自分のレシピを変更",rAll:"すべて変更",some:"メンバー",mine:"あなたの権限：{n}",by:"追加した人：{n}",denied:"変更する権限がありません。アプリのオーナーに確認してください。",k:["前菜","サラダ","スープ","肉料理","魚介料理","鶏・家禽料理","パスタ・米","ソース・ドレッシング","付け合わせ・野菜","パン・生地","焼き菓子・スイーツ","デザート","朝食","カクテル・飲み物","参考資料","その他"]}};
 const FONTS=[["M PLUS Rounded 1c","M+PLUS+Rounded+1c:wght@400;500;700;800"],["Commissioner","Commissioner:wght@400..800"],["Comfortaa","Comfortaa:wght@400..700"],["Literata","Literata:wght@400..800"],["Roboto Slab","Roboto+Slab:wght@400..800"],["Mynerve","Mynerve"],["system-ui",""]];
-const SIZES=[.9,1,1.12,1.25,1.4,1.6],COLS=["#ff74b1","#ff8367","#ffc93c","#4fd1a5","#62bbff","#ff9f45","#ef4b5b","#a5dd4a","#2f8f5b","#2cc5c9","#27418f","#b79bff","#7b4fd0","#8e2448","#a9714b","#aab2bd","#2a2327"],MODES=["auto","light","dark"];
+const SIZES=[.9,1,1.12,1.25,1.4,1.6],COLS=["#f57f17","#ff8367","#ffc93c","#4fd1a5","#62bbff","#ff74b1","#ef4b5b","#a5dd4a","#2f8f5b","#2cc5c9","#27418f","#b79bff","#7b4fd0","#8e2448","#a9714b","#aab2bd","#2a2327"],MODES=["auto","light","dark"];
 
 /* drawings: K ink, W white */
 const K='#1b1216',W='#fff',s=(b)=>`<svg viewBox="0 0 64 64" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
@@ -354,15 +361,22 @@ fr:{tR:"Recette",tDish:"Dressage",tItem:"Texture et usage",tAuto:"Ingrédients e
 sr:{tR:"Recept",tDish:"Serviranje",tItem:"Tekstura i upotreba",tAuto:"Sastojci i alat",kDish:"Jelo",kItem:"Komponenta",kIs:"Ovaj recept je:",cSheet:"Sa serviranjem",cDish:"Jela",cItem:"Komponente",shLay:"Šta ide unutra i koju teksturu daje",shFl:"Slojevi, odozdo nagore",shSide:"Sa strane",shHt:"Visina oko {n} cm. Na crtežu su visine duplirane.",shPass:"Redosled na pasu",shTools:"Alat",shId:"Profil",shUse:"Načini da dođe na tanjir",shBad:"Šta ga kvari",shGo:"Ide uz ova jela",shWhy:"Zašto radi",shFoot:"Količine, vremena i temperature su iz recepta. Veličine tanjira, dizne, teksture i kombinacije su predlozi za probu.",shAuto:"Alat se automatski izvlači iz pripreme, pa nešto može da nedostaje.",shNoM:"Priprema nije zapisana. Kad bude, alat će se pojaviti ovde.",shNoT:"Priprema ne pominje alat."},
 ja:{tR:"レシピ",tDish:"盛り付け",tItem:"食感と使い方",tAuto:"材料と道具",kDish:"料理",kItem:"パーツ",kIs:"このレシピは：",cSheet:"盛り付けあり",cDish:"料理",cItem:"パーツ",shLay:"構成と食感",shFl:"下から順の層",shSide:"横から",shHt:"高さ約{n} cm。図では高さを2倍にしています。",shPass:"盛り付けの順番",shTools:"道具",shId:"特徴",shUse:"皿での使い方",shBad:"失敗のもと",shGo:"合う料理",shWhy:"なぜ合うのか",shFoot:"分量・時間・温度はレシピのものです。皿の大きさ、口金、食感、組み合わせは提案です。",shAuto:"道具は作り方から自動で拾っているため、抜けがあるかもしれません。",shNoM:"作り方が書かれていません。書かれると、ここに道具が表示されます。",shNoT:"作り方に道具の記載がありません。"}};
 for(const k in SHT)Object.assign(T[k],SHT[k]);
+const NI={
+en:["The app has a new icon","If it is on your home screen, the phone keeps the old icon. Remove it from there, open this page in your browser and choose Share or the menu, then Add to Home Screen. You may have to log in again. Your recipes are safe.","Got it"],
+el:["Η εφαρμογή έχει νέο εικονίδιο","Αν την έχεις στην αρχική οθόνη, το κινητό κρατάει το παλιό εικονίδιο. Σβήσ' την από εκεί, άνοιξε αυτή τη σελίδα στον browser και πάτα Κοινοποίηση ή το μενού, μετά Προσθήκη στην αρχική οθόνη. Ίσως χρειαστεί να ξανασυνδεθείς. Οι συνταγές δεν χάνονται.","Εντάξει"],
+fr:["L'application a une nouvelle icône","Si elle est sur votre écran d'accueil, le téléphone garde l'ancienne icône. Retirez-la, ouvrez cette page dans le navigateur, touchez Partager ou le menu, puis Sur l'écran d'accueil. Il faudra peut-être vous reconnecter. Vos recettes sont conservées.","Compris"],
+sr:["Aplikacija ima novu ikonu","Ako je na početnom ekranu, telefon zadržava staru ikonu. Ukloni je, otvori ovu stranicu u pregledaču, izaberi Podeli ili meni, pa Dodaj na početni ekran. Možda ćeš morati ponovo da se prijaviš. Recepti ostaju sačuvani.","U redu"],
+ja:["アプリのアイコンが新しくなりました","ホーム画面に追加している場合、古いアイコンのままです。いったん削除し、このページをブラウザで開いて、共有またはメニューから「ホーム画面に追加」を選んでください。再ログインが必要な場合があります。レシピは消えません。","OK"]};
+for(const k in NI)[T[k].niT,T[k].niHow,T[k].niOk]=NI[k];
 
 const store={get(){try{return JSON.parse(localStorage.getItem('recipes-settings'))||{}}catch{return{}}},set(v){try{localStorage.setItem('recipes-settings',JSON.stringify(v))}catch{}}};
-const DEF={lang:'el',font:0,size:1,mode:'auto',col:0};
+const DEF={lang:'el',font:0,size:1,mode:'auto',col:0,pal:2};
 const HEX=/^#[0-9a-f]{6}$/i,hue=()=>COLS[S.col]||S.col;
 /* dark or white lettering, whichever reads better on the colour */
 const lum=h=>[1,3,5].reduce((a,i,j)=>{const c=parseInt(h.slice(i,i+2),16)/255;return a+[.2126,.7152,.0722][j]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
 const on=y=>1.05/(y+.05)>(y+.05)/.0567?'#ffffff':'#1b1216';
-const clean=v=>({tr:v.tr===undefined?!!T[v.lang]&&v.lang!=='el':v.tr===true,lang:T[v.lang]?v.lang:'el',font:FONTS[v.font]?v.font:0,size:SIZES[v.size]?v.size:1,mode:MODES.includes(v.mode)?v.mode:'auto',col:COLS[v.col]||HEX.test(v.col)?v.col:0});
-let S=clean({...DEF,...store.get()});
+const clean=v=>({pal:2,tr:v.tr===undefined?!!T[v.lang]&&v.lang!=='el':v.tr===true,lang:T[v.lang]?v.lang:'el',font:FONTS[v.font]?v.font:0,size:SIZES[v.size]?v.size:1,mode:MODES.includes(v.mode)?v.mode:'auto',col:v.pal!==2&&v.col===5?0:COLS[v.col]||HEX.test(v.col)?v.col:0});
+let S=clean({...DEF,pal:0,...store.get()});
 let all=[],loaded=false,q='',cat='',pick='',shown=48,openId=null,editId=null,busy=false,hits=[],tr=null;
 const NT={};
 const Z=window.Sheets;let cards={},vtab=0;const ZT={},PL={};
@@ -383,6 +397,20 @@ const loadedFonts={};
 function needFont(i){const f=FONTS[i];if(!f[1]||loadedFonts[i])return;loadedFonts[i]=1;const e=document.createElement('link');e.rel='stylesheet';e.href='https://fonts.googleapis.com/css2?family='+f[1]+'&display=swap';document.head.append(e)}
 function toast(m){const e=$('toast');e.textContent=m;try{e.hidePopover()}catch{}try{e.showPopover()}catch{}clearTimeout(toast.t);toast.t=setTimeout(()=>{try{e.hidePopover()}catch{}},3500)}
 function twice(b,label,fn){if(b.dataset.sure){delete b.dataset.sure;fn();return}const old=b.textContent;b.dataset.sure=1;b.textContent=label;b.classList.add('warn');setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=old;b.classList.remove('warn')}},4000)}
+
+/* the new-icon note: once, on phones, and only for people who were already using the app */
+const mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return'1'}};
+if(!mem('recipes-icon')){let old=false;try{old=Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))}catch{}if(old&&matchMedia('(pointer:coarse)').matches)$('newicon').hidden=false;else mem('recipes-icon','2')}
+$('niok').onclick=()=>{mem('recipes-icon','2');$('newicon').hidden=true};
+/* when a newer version is online, reload into it, unless someone is in the middle of something */
+const VER=document.querySelector('meta[name=app-version]').content;let verAt=Date.now();
+async function newer(){
+  if(document.hidden||Date.now()-verAt<60000)return;verAt=Date.now();
+  try{const v=(await(await fetch(location.pathname,{cache:'no-store'})).text()).match(/name="app-version" content="([^"]+)"/)?.[1];
+    if(!v||v===VER||sessionStorage.getItem('recipes-ver')===v||busy||document.querySelector('dialog[open]')||$('app').hidden)return;
+    sessionStorage.setItem('recipes-ver',v);location.reload()}catch{}
+}
+document.addEventListener('visibilitychange',newer);setInterval(newer,600000);
 
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 /* a change the rules refuse comes back as "no rows", so that counts as an error too */
