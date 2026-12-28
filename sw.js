@@ -20,8 +20,8 @@ self.addEventListener('push', function (event) {
   var options = {
     body: data.body || '',
     tag: data.tag || undefined,
-    // No app icon/logo file exists yet — browsers show their own default
-    // notification icon when none is given, which is fine here.
+    icon: 'icon-192.png',
+    badge: 'badge.png',
     data: { url: data.url || './' },
   };
   event.waitUntil(self.registration.showNotification(title, options));

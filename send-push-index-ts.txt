@@ -1,133 +1,113 @@
-// Supabase Edge Function: send-push
+// Supabase Edge Function: send-push   (a copy is kept in the repository as send-push-index-ts.txt)
 //
-// Triggered by a Database Webhook on INSERT into public.messages (team
-// chat) and public.dm_messages (private messages). Looks up who should be
-// notified, finds their registered push subscriptions, and sends each one
-// a real Web Push notification via VAPID.
+// Called by database triggers on INSERT into messages (team chat), dm_messages
+// (private messages), recipes (someone added a recipe) and presence_events (a
+// member came online). It works out who should be told, leaves out anyone who
+// switched that kind off (user_settings), and sends Web Push to their devices.
+// A signed-in person may also call it for a test, which goes only to their own devices.
 //
-// Deploy (see PUSH_SETUP.md for the full walkthrough):
-//   supabase functions deploy send-push --no-verify-jwt
-//
-// Secrets this function needs (supabase secrets set NAME=value):
-//   VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (e.g. mailto:you@example.com)
-//   WEBHOOK_SECRET   (any random string you choose — must match the header
-//                      you configure on the Database Webhook, see below)
-// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically by
-// the Supabase platform — you do not set those yourself.
+// Deploy with verify_jwt off. Secrets: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
+// VAPID_SUBJECT, WEBHOOK_SECRET (must match the header the triggers send).
 
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const vapidPublicKey = Deno.env.get("VAPID_PUBLIC_KEY")!;
-const vapidPrivateKey = Deno.env.get("VAPID_PRIVATE_KEY")!;
-const vapidSubject = Deno.env.get("VAPID_SUBJECT")!;
-const webhookSecret = Deno.env.get("WEBHOOK_SECRET")!;
+const env = (k: string) => Deno.env.get(k)!;
+const webhookSecret = env("WEBHOOK_SECRET");
+webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
+const sb = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
 
-webpush.setVapidDetails(vapidSubject, vapidPublicKey, vapidPrivateKey);
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
-const sb = createClient(supabaseUrl, serviceRoleKey);
+type Note = { title: string; body: string; url: string; tag: string };
 
-function displayName(profile: { nickname?: string | null; email?: string | null } | null) {
-  if (!profile) return "Κάποιος";
-  if (profile.nickname) return profile.nickname;
-  if (profile.email) return profile.email.split("@")[0];
-  return "Κάποιος";
+async function nameOf(id: string | null) {
+  if (!id) return "Κάποιος";
+  const { data } = await sb.from("profiles").select("nickname, email").eq("id", id).maybeSingle();
+  return data?.nickname || data?.email?.split("@")[0] || "Κάποιος";
 }
 
+// A shared recipe travels as "[recipe:<id>] name" with an optional note under it.
+const words = (m: unknown) => String(m || "").replace(/^\[recipe:[0-9a-f-]{36}\] ?/i, "Συνταγή: ").slice(0, 140);
+
+// Leaves out people who switched this kind of notification off. Someone with no
+// row yet has the defaults: everything on, except new recipes.
+async function wanting(ids: string[], col: string, byDefault: boolean) {
+  if (!ids.length) return ids;
+  const { data, error } = await sb.from("user_settings").select("*").in("user_id", ids);
+  // before add_notifications.sql has been run there is no such table: use the defaults
+  if (error && !["42P01", "PGRST205"].includes(error.code)) throw error;
+  const set = new Map((data || []).map((r: any) => [r.user_id, r[col] as boolean]));
+  return ids.filter((id) => set.get(id) ?? byDefault);
+}
+
+async function send(ids: string[], note: Note) {
+  if (!ids.length) return { devices: 0, delivered: 0 };
+  const { data: subs, error } = await sb.from("push_subscriptions").select("*").in("user_id", ids);
+  if (error) throw error;
+  const json = JSON.stringify(note);
+  const results = await Promise.allSettled((subs || []).map(async (s: any) => {
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, json);
+    } catch (err: any) {
+      // 404/410: the phone dropped this subscription, so stop trying it
+      if (err?.statusCode === 404 || err?.statusCode === 410) {
+        await sb.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+      }
+      console.error("push failed", err?.statusCode);
+      throw err;
+    }
+  }));
+  return { devices: results.length, delivered: results.filter((r) => r.status === "fulfilled").length };
+}
+
+const profiles = async () => (await sb.from("profiles").select("id, role")).data || [];
+
 Deno.serve(async (req) => {
-  // Only the Database Webhook (which we configure to send this header)
-  // may call this function — it's deployed with --no-verify-jwt so it has
-  // no other gate, and without this check anyone with the URL could send
-  // arbitrary "new message" pushes to the whole team.
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+
   if (req.headers.get("x-webhook-secret") !== webhookSecret) {
-    return new Response("forbidden", { status: 403 });
+    // not one of our triggers: only a signed-in person's own test is allowed
+    const token = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
+    const { data } = token ? await sb.auth.getUser(token) : { data: { user: null } };
+    if (!data?.user) return reply({ error: "forbidden" }, 403);
+    return reply(await send([data.user.id], {
+      title: "Συνταγές", body: "Οι ειδοποιήσεις δουλεύουν!", url: "./?open=alerts", tag: "test",
+    }));
   }
 
   let payload: any;
-  try {
-    payload = await req.json();
-  } catch {
-    return new Response("bad request", { status: 400 });
-  }
+  try { payload = await req.json(); } catch { return reply({ error: "bad request" }, 400); }
+  const table = payload.table, r = payload.record;
+  if (!r) return reply({ ok: true });
 
-  const table = payload.table;
-  const record = payload.record;
-  if (!record) return new Response("ok", { status: 200 });
+  let ids: string[] = [];
+  let note: Note;
 
-  const senderId: string = record.sender_id;
-  const bodyText: string = String(record.message || "").slice(0, 140);
-
-  let recipientIds: string[] = [];
   if (table === "messages") {
-    // Team chat: notify every other signed-in member.
-    const { data: profiles } = await sb.from("profiles").select("id");
-    recipientIds = (profiles || []).map((p: any) => p.id).filter((id: string) => id !== senderId);
+    ids = await wanting((await profiles()).map((p: any) => p.id).filter((id: string) => id !== r.sender_id), "push_team", true);
+    note = { title: (await nameOf(r.sender_id)) + " (ομαδικό)", body: words(r.message), url: "./?open=chat", tag: "chat" };
   } else if (table === "dm_messages") {
-    recipientIds = [record.recipient_id];
-    // Skip the push entirely if the recipient has muted this sender's
-    // thread from their conversation list (dm_thread_state.muted).
-    const { data: threadState } = await sb
-      .from("dm_thread_state")
-      .select("muted")
-      .eq("user_id", record.recipient_id)
-      .eq("other_id", senderId)
-      .maybeSingle();
-    if (threadState && threadState.muted) recipientIds = [];
-  } else {
-    return new Response("ignored", { status: 200 });
-  }
-  if (!recipientIds.length) return new Response("ok", { status: 200 });
+    const { data: th } = await sb.from("dm_thread_state").select("muted").eq("user_id", r.recipient_id).eq("other_id", r.sender_id).maybeSingle();
+    ids = th?.muted ? [] : await wanting([r.recipient_id], "push_dm", true);
+    note = { title: await nameOf(r.sender_id), body: words(r.message), url: "./?open=dm&with=" + r.sender_id, tag: "dm-" + r.sender_id };
+  } else if (table === "recipes") {
+    // never tell someone about a recipe in a category that is hidden from them
+    const { data: hidden, error } = await sb.from("member_category_restrictions").select("user_id").eq("category", r.category);
+    if (error) throw error;
+    const no = new Set((hidden || []).map((h: any) => h.user_id));
+    ids = await wanting((await profiles()).filter((p: any) => p.id !== r.added_by && (p.role === "admin" || !no.has(p.id))).map((p: any) => p.id), "push_recipes", false);
+    note = { title: "Νέα συνταγή", body: String(r.recipe_name || "").slice(0, 110) + " · από " + (await nameOf(r.added_by)), url: "./?open=recipe&id=" + r.id, tag: "recipe-" + r.id };
+  } else if (table === "presence_events") {
+    ids = await wanting((await profiles()).filter((p: any) => p.role === "admin" && p.id !== r.user_id).map((p: any) => p.id), "push_presence", true);
+    note = { title: "Σύνδεση μέλους", body: (await nameOf(r.user_id)) + " ήρθε online", url: "./?open=members", tag: "presence-" + r.user_id };
+  } else return reply({ ignored: true });
 
-  const { data: senderProfile } = await sb
-    .from("profiles")
-    .select("nickname, email")
-    .eq("id", senderId)
-    .single();
-  const senderName = displayName(senderProfile);
-  const title = table === "messages" ? senderName + " (ομαδικό)" : senderName;
-
-  const { data: subs } = await sb
-    .from("push_subscriptions")
-    .select("*")
-    .in("user_id", recipientIds);
-
-  // Deep-link straight to the conversation the notification is about:
-  // the team chat, or the specific person's DM thread. sw.js reads this
-  // url when the notification is tapped. The tag groups notifications so
-  // a second message from the same place (or same DM sender) replaces
-  // the earlier one instead of piling up.
-  const url = table === "messages" ? "./?open=chat" : "./?open=dm&with=" + senderId;
-  const tag = table === "messages" ? "chat" : "dm-" + senderId;
-
-  const notificationJson = JSON.stringify({
-    title,
-    body: bodyText,
-    url,
-    tag,
-  });
-
-  const results = await Promise.allSettled(
-    (subs || []).map((sub: any) =>
-      webpush
-        .sendNotification(
-          { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-          notificationJson,
-        )
-        .catch(async (err: any) => {
-          // 404/410 means the browser dropped this subscription (uninstalled,
-          // cleared site data, etc.) — clean it up so we stop trying it.
-          if (err && (err.statusCode === 404 || err.statusCode === 410)) {
-            await sb.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
-          }
-          throw err;
-        }),
-    ),
-  );
-
-  return new Response(JSON.stringify({ recipients: recipientIds.length, subscriptions: results.length }), {
-    status: 200,
-    headers: { "Content-Type": "application/json" },
-  });
+  return reply({ recipients: ids.length, ...(await send(ids, note)) });
 });

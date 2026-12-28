@@ -2,13 +2,14 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.1">
+<meta name="app-version" content="2026-12-28.2">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Recipes">
 <style>
 :root{color-scheme:light dark;--ac:#f57f17;--top:#121010;--cream:#f7ebdc;--fs:1;--font:"M PLUS Rounded 1c";
@@ -82,13 +83,15 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 #search::-webkit-search-cancel-button{display:none}
 #clear{position:absolute;right:6px;top:50%;translate:0 -50%;background:none;color:#1b1216}
 #clear svg{position:static;translate:none}
-@media(max-width:560px){#add span{display:none}#add{width:44px;height:44px;padding:0}}
+#bell{position:relative;overflow:visible}#bnum{position:absolute;top:-4px;right:-5px;min-width:22px;height:22px;border-radius:999px;background:#d3263f;color:#fff;font-size:13px;font-weight:800;line-height:22px;padding:0 5px;text-align:center}
+@media(max-width:560px){#add span{display:none}#add{width:44px;height:44px;padding:0}.top{gap:8px}.top .logo{width:52px}.top h1{font-size:clamp(1.2rem,6.2vw,1.75rem)}}
 </style>
 <header><div class="wrap">
   <div class="top">
     <img class="logo" src="logo-mark.png?v=2" alt="">
     <h1 data-t="title">Recipes</h1>
     <button class="btn dark" id="add" type="button" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Add recipe</span></button>
+    <button class="btn dark round" id="bell" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.500 2 6.500H4S6 15 6 10z"/><path d="M10 20.500h4"/></svg><span id="bnum" hidden></span></button>
     <button class="btn dark round" id="gear" type="button" data-l="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.6"/><circle cx="9" cy="17" r="2.6"/></svg></button>
   </div>
   <div class="find">
@@ -126,22 +129,30 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 #lists button{flex:none;min-height:44px;display:flex;align-items:center;gap:7px;border:2px solid var(--line);border-radius:999px;background:none;padding:4px 14px;font-weight:700;font-size:.92rem;max-width:min(80vw,320px)}
 #lists button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}#lists svg{width:20px;height:20px}
 #lists small{font-size:max(13px,.8rem);font-weight:500;color:var(--dim)}
+#views{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;margin-inline-start:auto}#views button{width:46px;height:40px;border:0;border-radius:999px;background:none;display:grid;place-items:center;color:var(--dim)}#views svg{width:22px;height:22px}#views button[aria-pressed=true]{background:var(--ac);color:var(--onl)}
+#grid[data-v=l]{grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}#grid[data-v=l] .txt{padding:14px 17px 17px}#grid[data-v=l] .txt b{font-size:1.25rem}#grid[data-v=l] .txt span{font-size:.95rem}
+#grid[data-v=s]{grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:8px}#grid[data-v=s] button{flex-direction:row;align-items:center;border-radius:16px;min-height:68px}#grid[data-v=s] .art{width:68px;height:68px;aspect-ratio:auto;flex:none;align-self:stretch;height:auto;min-height:68px}#grid[data-v=s] .art svg{width:64%}#grid[data-v=s] .art .pl svg{width:auto}#grid[data-v=s] .txt{flex:1;padding:8px 13px}#grid[data-v=s] .txt b{-webkit-line-clamp:2}#grid[data-v=s] .txt span{margin-top:2px}
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}#lbar{display:flex;flex-wrap:wrap;gap:8px}
 #none{text-align:center;padding:56px 16px;color:var(--dim)}#none b{display:block;font-size:1.3rem;color:var(--ink)}
-main{padding-bottom:72px}
-#newicon{display:flex;gap:14px;align-items:flex-start;margin:14px 0 0;border:1px solid var(--line)}#newicon img{border-radius:14px;flex:none}#newicon p{margin:4px 0 12px}
-#toast{position:fixed;inset:auto auto 22px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5c4d42}
+main{padding-bottom:120px}
+.dock{position:fixed;z-index:5;inset:auto auto max(14px,env(safe-area-inset-bottom)) 50%;translate:-50% 0;display:flex;gap:6px;background:var(--top);color:var(--cream);border-radius:999px;padding:6px;box-shadow:0 6px 24px #0005,0 0 0 1px #f7ebdc33;width:max-content;max-width:calc(100vw - 24px)}
+.dock button{min-height:48px;border:0;border-radius:999px;background:none;color:inherit;font-weight:700;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.15;font-size:.96rem}.dock svg{width:22px;height:22px;flex:none}.dock .hot{background:var(--ac);color:var(--onl)}.dock :focus-visible{outline-color:var(--ac)}.dock .hot:focus-visible{outline-color:var(--cream)}
+#view .dock{position:sticky;inset:auto 0 max(12px,env(safe-area-inset-bottom)) auto;translate:none;margin:0 auto 12px;width:fit-content}
+#newicon{display:flex;gap:14px;align-items:flex-start;margin:14px 0 0;border:1px solid var(--line)}#newicon img{border-radius:14px;flex:none}#newicon p{margin:4px 0 12px}#pushask{margin:14px 0 0;border:1px solid var(--line)}#pushask p{margin-top:4px}#pushask .row{margin-top:12px}
+#toast{position:fixed;inset:auto auto 92px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5c4d42}
 </style>
 <main class="wrap">
   <div id="newicon" class="note" hidden><img src="apple-touch-icon.png?v=2" alt="" width="60" height="60"><div><b data-t="niT"></b><p data-t="niHow"></p><button class="btn main" type="button" id="niok" data-t="niOk"></button></div></div>
+  <div id="pushask" class="note" hidden><b data-t="paT"></b><p data-t="paHow"></p><div class="row"><button class="btn main" type="button" id="pay" data-t="paYes"></button><button class="btn" type="button" id="pan" data-t="paNo"></button></div></div>
   <div id="cats"></div>
   <div id="lists"></div>
-  <div class="cl"><p id="count" role="status"></p><div id="lbar" hidden><button class="btn" id="lren" type="button" data-t="rename"></button><button class="btn" id="ldel" type="button" data-t="delList"></button></div></div>
+  <div class="cl"><p id="count" role="status"></p><div id="views" role="group"></div><div id="lbar" hidden><button class="btn" id="lren" type="button" data-t="rename"></button><button class="btn" id="ldel" type="button" data-t="delList"></button></div></div>
   <div id="fail" class="note" hidden><p data-t="loadFail"></p><button class="btn main" id="retry" type="button" data-t="retry" style="margin-top:10px"></button></div>
   <div id="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   <div id="none" hidden><b data-t="none"></b><p data-t="noneHint"></p></div>
   <button class="btn" id="more" type="button" data-t="more" hidden></button>
 </main>
+<nav id="dock" class="dock"><button type="button" id="dmsg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span data-t="bMsg"></span></button><button type="button" class="hot" id="dshare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg><span data-t="bShare"></span></button></nav>
 </div>
 
 <style>
@@ -233,6 +244,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
     <fieldset><legend data-t="size"></legend><div class="sz"><span aria-hidden="true">A</span><input id="size" type="range" min="0" max="5" step="1" data-l="size"><span aria-hidden="true">A</span></div></fieldset>
     <fieldset><legend data-t="look"></legend><div class="opts" id="modes"></div></fieldset>
     <fieldset><legend data-t="colour"></legend><div id="cols"></div><label id="own"><input id="pick" type="color"><span data-t="own"></span></label></fieldset>
+    <fieldset><legend data-t="alerts"></legend><button class="btn" type="button" id="goal" data-t="openAlerts"></button></fieldset>
     <button class="btn" type="button" id="reset" data-t="reset"></button>
     <p class="hint" data-t="setNote" style="margin-bottom:24px"></p>
     <fieldset id="team" hidden><legend data-t="team"></legend><p class="hint" data-t="teamHow" style="margin:0"></p>
@@ -254,6 +266,25 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
     <div class="row"><button class="btn main" id="fsave" type="submit"></button><button class="btn" type="button" data-close data-t="cancel"></button></div>
   </form>
 </dialog>
+<style>
+#inbox{width:min(640px,calc(100vw - 32px));height:min(780px,calc(100dvh - 32px));overflow:hidden}#inbox[open]{display:flex;flex-direction:column}
+@media(max-width:640px){#inbox{width:100vw;height:var(--vv,100dvh);max-height:none;margin:0}}
+#inbox .tabs{margin:12px 16px 0;max-width:none;flex:none}#inbox .tabs button{flex:1 1 auto;padding:5px 9px;font-size:.93rem;white-space:nowrap}
+.nb{display:inline-block;min-width:20px;border-radius:99px;background:#d3263f;color:#fff;font-size:12.5px;font-weight:800;line-height:20px;padding:0 6px;margin-inline-start:6px;text-align:center}
+#inlist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px}
+.th{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px}
+.th>span:nth-child(2){flex:1}.th b,.th em{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}.th em{font-style:normal;color:var(--dim);font-size:.94rem}.th.un em{color:var(--ink);font-weight:700}
+.th time{color:var(--dim);font-size:max(12.5px,.8rem);flex:none;text-align:end}.th .art{width:58px;height:58px;aspect-ratio:auto;border-radius:14px;flex:none}
+#mlog{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px;display:flex;flex-direction:column;gap:4px}#mlog>:first-child{margin-top:auto}
+.ms{max-width:82%;align-self:flex-start;background:var(--soft);border-radius:18px 18px 18px 6px;padding:8px 13px}.ms.me{align-self:flex-end;background:var(--ac);color:var(--onl);border-radius:18px 18px 6px 18px}
+.ms p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.ms b{display:block;font-size:.88rem}.mt{align-self:flex-start;color:var(--dim);font-size:max(12.5px,.78rem);margin:0 6px 8px;display:flex;align-items:center;gap:8px}.mt.me{align-self:flex-end}
+.mt button{border:0;background:none;color:var(--dim);text-decoration:underline;padding:4px 6px;min-height:32px;border-radius:10px}
+#mform{flex:none;display:flex;gap:8px;align-items:flex-end;padding:10px 12px max(10px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}#mform textarea{flex:1;min-height:46px;max-height:130px;resize:none;border-radius:22px;padding:10px 16px;margin:0}#mform button{min-height:46px}.rc{display:flex;align-items:center;gap:11px;width:min(280px,64vw);text-align:start;border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:7px;margin:3px -5px 5px}.rc .art{width:62px;height:62px;aspect-ratio:auto;border-radius:10px;flex:none}.rc b{font-size:1rem!important;line-height:1.25;overflow-wrap:anywhere}.rc em{font-style:normal;color:var(--dim);font-size:max(13px,.84rem)}.shr{display:grid;gap:8px;margin-top:8px}.shr .btn{min-height:50px}.ppg{max-height:min(38vh,300px);overflow-y:auto;border-block:1px solid var(--line);margin-bottom:22px}.ppg .btn{align-self:center;flex:none}
+.sw{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}.sw span{flex:1;font-weight:700;line-height:1.3}.sw small{display:block;font-weight:400;color:var(--dim);font-size:max(13px,.88rem)}
+.sw input{appearance:none;flex:none;width:52px;height:32px;min-height:0;border-radius:99px;background:var(--line);position:relative;margin:0;cursor:pointer;transition:background .15s;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 35%,transparent)}.sw input::after{content:"";position:absolute;inset:4px auto 4px 4px;width:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:translate .15s}.sw input:checked{background:var(--ac)}.sw input:checked::after{translate:20px 0}
+</style>
+<dialog id="inbox" aria-labelledby="inT"><div class="bar"><button class="btn round" type="button" id="inback" data-l="backTo" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button><h2 id="inT"></h2><button class="btn" type="button" id="mute" hidden></button><button class="btn round" type="button" data-close data-l="close">✕</button></div>
+<div class="tabs" id="intabs"></div><div id="inlist"></div><div id="mlog" role="log" hidden></div><form id="mform" hidden><button class="btn round" type="button" id="mrec" data-l="bShare" style="min-height:46px;width:46px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><textarea id="mtext" rows="1" maxlength="2000" data-p="write" data-l="write"></textarea><button class="btn main" id="msend" data-t="send"></button></form></dialog>
 <dialog id="ask" aria-labelledby="asktitle"><div class="in"><h2 id="asktitle" data-t="askSave"></h2><div class="col"><button class="btn main" id="asky" type="button" data-t="save"></button><button class="btn" id="askn" type="button" data-t="dontSave"></button><button class="btn" id="askk" type="button" data-t="keepEdit"></button></div></div></dialog>
 <dialog id="box" aria-labelledby="btitle"><div class="bar"><h2 id="btitle"></h2><button class="btn round" type="button" data-close data-l="close">✕</button></div><div class="in" id="bbody"></div></dialog>
 <input id="file" type="file" accept="image/*" multiple hidden><input id="avf" type="file" accept="image/*" hidden>
@@ -375,7 +406,7 @@ const HEX=/^#[0-9a-f]{6}$/i,hue=()=>COLS[S.col]||S.col;
 /* dark or white lettering, whichever reads better on the colour */
 const lum=h=>[1,3,5].reduce((a,i,j)=>{const c=parseInt(h.slice(i,i+2),16)/255;return a+[.2126,.7152,.0722][j]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4)},0);
 const on=y=>1.05/(y+.05)>(y+.05)/.0567?'#ffffff':'#1b1216';
-const clean=v=>({pal:2,tr:v.tr===undefined?!!T[v.lang]&&v.lang!=='el':v.tr===true,lang:T[v.lang]?v.lang:'el',font:FONTS[v.font]?v.font:0,size:SIZES[v.size]?v.size:1,mode:MODES.includes(v.mode)?v.mode:'auto',col:v.pal!==2&&v.col===5?0:COLS[v.col]||HEX.test(v.col)?v.col:0});
+const VIEWS=["l","m","s"],clean=v=>({view:VIEWS.includes(v.view)?v.view:"m",pal:2,tr:v.tr===undefined?!!T[v.lang]&&v.lang!=='el':v.tr===true,lang:T[v.lang]?v.lang:'el',font:FONTS[v.font]?v.font:0,size:SIZES[v.size]?v.size:1,mode:MODES.includes(v.mode)?v.mode:'auto',col:v.pal!==2&&v.col===5?0:COLS[v.col]||HEX.test(v.col)?v.col:0});
 let S=clean({...DEF,pal:0,...store.get()});
 let all=[],loaded=false,q='',cat='',pick='',shown=48,openId=null,editId=null,busy=false,hits=[],tr=null;
 const NT={};
@@ -398,10 +429,18 @@ function needFont(i){const f=FONTS[i];if(!f[1]||loadedFonts[i])return;loadedFont
 function toast(m){const e=$('toast');e.textContent=m;try{e.hidePopover()}catch{}try{e.showPopover()}catch{}clearTimeout(toast.t);toast.t=setTimeout(()=>{try{e.hidePopover()}catch{}},3500)}
 function twice(b,label,fn){if(b.dataset.sure){delete b.dataset.sure;fn();return}const old=b.textContent;b.dataset.sure=1;b.textContent=label;b.classList.add('warn');setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=old;b.classList.remove('warn')}},4000)}
 
+const MSG={
+el:{inbox:"Μηνύματα και νέα",tabMsg:"Μηνύματα",tabNews:"Νέα",alerts:"Ειδοποιήσεις",openAlerts:"Άνοιξε τις ειδοποιήσεις",team1:"Όλη η ομάδα",teamNone1:"Γράψε κάτι σε όλους",newMsg:"Νέο μήνυμα",toWho:"Σε ποιον;",write:"Γράψε μήνυμα",backTo:"Πίσω",you:"Εσύ",seen1:"Διαβάστηκε",delMsg:"Διαγραφή",delMsg2:"Σίγουρα;",mute:"Σίγαση",unmute:"Σε σίγαση",noMsgs:"Κανένα μήνυμα ακόμα.",newsNone:"Δεν έχει μπει καμία νέα συνταγή ακόμα.",newsBy:"από {n}",paT:"Θέλεις ειδοποιήσεις στο κινητό;",paHow:"Για μηνύματα από την ομάδα και, αν θέλεις, για κάθε νέα συνταγή.",paYes:"Ναι, δείξε μου",paNo:"Όχι τώρα",pOn:"Οι ειδοποιήσεις είναι ανοιχτές σε αυτή τη συσκευή.",pOff:"Οι ειδοποιήσεις είναι κλειστές σε αυτή τη συσκευή.",pEnable:"Ενεργοποίηση ειδοποιήσεων",pDisable:"Κλείσιμο σε αυτή τη συσκευή",pTest:"Στείλε μου δοκιμή",pTested:"Η δοκιμή στάλθηκε",pTestBad:"Η δοκιμή δεν έφυγε. Κλείσε και ξανάνοιξε τις ειδοποιήσεις.",pIos:"Στο iPhone οι ειδοποιήσεις δουλεύουν μόνο από την αρχική οθόνη. Άνοιξε τη σελίδα στο Safari, πάτα Κοινοποίηση και μετά Προσθήκη στην αρχική οθόνη. Άνοιξε την εφαρμογή από το νέο εικονίδιο και έλα ξανά εδώ. Αν υπάρχει ήδη παλιό εικονίδιο, σβήσ' το πρώτα.",pDenied:"Το κινητό ή ο browser έχει μπλοκάρει τις ειδοποιήσεις. Άνοιξέ τες από τις ρυθμίσεις της συσκευής για αυτή την εφαρμογή και ξαναμπές εδώ.",pNo:"Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις.",pBad:"Δεν ενεργοποιήθηκαν. Δοκίμασε ξανά.",pWhat:"Για ποια πράγματα;",pTeam:"Ομαδικά μηνύματα",pDm:"Προσωπικά μηνύματα",pRec:"Νέες συνταγές",pRec2:"Όταν κάποιος προσθέτει συνταγή",pPre:"Σύνδεση μελών",pPre2:"Όταν μπαίνει κάποιος, μόνο για διαχειριστές"},
+en:{inbox:"Messages and news",tabMsg:"Messages",tabNews:"New",alerts:"Notifications",openAlerts:"Open notifications",team1:"Whole team",teamNone1:"Write something to everyone",newMsg:"New message",toWho:"To whom?",write:"Write a message",backTo:"Back",you:"You",seen1:"Read",delMsg:"Delete",delMsg2:"Sure?",mute:"Mute",unmute:"Muted",noMsgs:"No messages yet.",newsNone:"No new recipes yet.",newsBy:"by {n}",paT:"Want notifications on your phone?",paHow:"For messages from the team and, if you like, for every new recipe.",paYes:"Yes, show me",paNo:"Not now",pOn:"Notifications are on for this device.",pOff:"Notifications are off for this device.",pEnable:"Turn on notifications",pDisable:"Turn off on this device",pTest:"Send me a test",pTested:"Test sent",pTestBad:"The test did not go out. Turn notifications off and on again.",pIos:"On iPhone, notifications only work from the Home Screen. Open this page in Safari, tap Share, then Add to Home Screen. Open the app from the new icon and come back here. If there is an old icon, remove it first.",pDenied:"Your phone or browser is blocking notifications. Allow them for this app in the device settings, then come back here.",pNo:"This browser does not support notifications.",pBad:"They were not turned on. Try again.",pWhat:"What about?",pTeam:"Team messages",pDm:"Private messages",pRec:"New recipes",pRec2:"When someone adds a recipe",pPre:"Members coming online",pPre2:"When someone logs in, admins only"},
+fr:{inbox:"Messages et nouveautés",tabMsg:"Messages",tabNews:"Nouveautés",alerts:"Notifications",openAlerts:"Ouvrir les notifications",team1:"Toute l'équipe",teamNone1:"Écrivez à tout le monde",newMsg:"Nouveau message",toWho:"À qui ?",write:"Écrire un message",backTo:"Retour",you:"Vous",seen1:"Lu",delMsg:"Supprimer",delMsg2:"Sûr ?",mute:"Silence",unmute:"En silence",noMsgs:"Aucun message.",newsNone:"Aucune nouvelle recette.",newsBy:"par {n}",paT:"Voulez-vous des notifications ?",paHow:"Pour les messages de l'équipe et, si vous voulez, pour chaque nouvelle recette.",paYes:"Oui, montrez-moi",paNo:"Pas maintenant",pOn:"Les notifications sont activées sur cet appareil.",pOff:"Les notifications sont désactivées sur cet appareil.",pEnable:"Activer les notifications",pDisable:"Désactiver sur cet appareil",pTest:"M'envoyer un test",pTested:"Test envoyé",pTestBad:"Le test n'est pas parti. Désactivez puis réactivez les notifications.",pIos:"Sur iPhone, les notifications ne marchent que depuis l'écran d'accueil. Ouvrez cette page dans Safari, touchez Partager, puis Sur l'écran d'accueil. Ouvrez l'application avec la nouvelle icône et revenez ici. S'il y a une ancienne icône, supprimez-la d'abord.",pDenied:"Le téléphone ou le navigateur bloque les notifications. Autorisez-les dans les réglages de l'appareil, puis revenez ici.",pNo:"Ce navigateur ne gère pas les notifications.",pBad:"L'activation a échoué. Réessayez.",pWhat:"Pour quoi ?",pTeam:"Messages d'équipe",pDm:"Messages privés",pRec:"Nouvelles recettes",pRec2:"Quand quelqu'un ajoute une recette",pPre:"Connexion des membres",pPre2:"Quand quelqu'un se connecte, administrateurs seulement"},
+sr:{inbox:"Poruke i novosti",tabMsg:"Poruke",tabNews:"Novo",alerts:"Obaveštenja",openAlerts:"Otvori obaveštenja",team1:"Ceo tim",teamNone1:"Napiši nešto svima",newMsg:"Nova poruka",toWho:"Kome?",write:"Napiši poruku",backTo:"Nazad",you:"Ti",seen1:"Pročitano",delMsg:"Obriši",delMsg2:"Sigurno?",mute:"Utišaj",unmute:"Utišano",noMsgs:"Još nema poruka.",newsNone:"Još nema novih recepata.",newsBy:"{n}",paT:"Želiš li obaveštenja na telefonu?",paHow:"Za poruke tima i, ako želiš, za svaki novi recept.",paYes:"Da, pokaži mi",paNo:"Ne sada",pOn:"Obaveštenja su uključena na ovom uređaju.",pOff:"Obaveštenja su isključena na ovom uređaju.",pEnable:"Uključi obaveštenja",pDisable:"Isključi na ovom uređaju",pTest:"Pošalji mi probu",pTested:"Proba je poslata",pTestBad:"Proba nije poslata. Isključi pa uključi obaveštenja.",pIos:"Na iPhone-u obaveštenja rade samo sa početnog ekrana. Otvori ovu stranicu u Safariju, izaberi Podeli, pa Dodaj na početni ekran. Otvori aplikaciju preko nove ikone i vrati se ovde. Ako postoji stara ikona, prvo je ukloni.",pDenied:"Telefon ili pregledač blokira obaveštenja. Dozvoli ih u podešavanjima uređaja, pa se vrati ovde.",pNo:"Ovaj pregledač ne podržava obaveštenja.",pBad:"Nisu uključena. Pokušaj ponovo.",pWhat:"Za šta?",pTeam:"Timske poruke",pDm:"Privatne poruke",pRec:"Novi recepti",pRec2:"Kada neko doda recept",pPre:"Prijava članova",pPre2:"Kada se neko prijavi, samo za administratore"},
+ja:{inbox:"メッセージと新着",tabMsg:"メッセージ",tabNews:"新着",alerts:"通知",openAlerts:"通知を開く",team1:"チーム全員",teamNone1:"全員にメッセージを書く",newMsg:"新しいメッセージ",toWho:"送信先",write:"メッセージを書く",backTo:"戻る",you:"自分",seen1:"既読",delMsg:"削除",delMsg2:"削除しますか？",mute:"ミュート",unmute:"ミュート中",noMsgs:"メッセージはまだありません。",newsNone:"新しいレシピはまだありません。",newsBy:"追加：{n}",paT:"通知を受け取りますか？",paHow:"チームからのメッセージと、希望すれば新しいレシピもお知らせします。",paYes:"設定する",paNo:"今はしない",pOn:"この端末の通知はオンです。",pOff:"この端末の通知はオフです。",pEnable:"通知をオンにする",pDisable:"この端末でオフにする",pTest:"テストを送る",pTested:"テストを送信しました",pTestBad:"テストを送信できませんでした。通知を一度オフにして、もう一度オンにしてください。",pIos:"iPhoneでは、ホーム画面から開いたときだけ通知が使えます。Safariでこのページを開き、共有から「ホーム画面に追加」を選び、新しいアイコンから開いてここに戻ってください。古いアイコンがある場合は先に削除してください。",pDenied:"端末またはブラウザが通知をブロックしています。端末の設定で許可してから、ここに戻ってください。",pNo:"このブラウザは通知に対応していません。",pBad:"オンにできませんでした。もう一度お試しください。",pWhat:"通知の種類",pTeam:"チームのメッセージ",pDm:"個人メッセージ",pRec:"新しいレシピ",pRec2:"誰かがレシピを追加したとき",pPre:"メンバーのログイン",pPre2:"ログイン時（管理者のみ）"}};
+const SHR={"el": {"vSize": "Μέγεθος προβολής", "v_l": "Μεγάλα εικονίδια", "v_m": "Μεσαία εικονίδια", "v_s": "Λίστα", "bMsg": "Μήνυμα", "bShare": "Στείλε συνταγή", "whichRec": "Ποια συνταγή;", "openRec": "Άνοιγμα συνταγής", "noRec": "Δεν υπάρχει ή δεν έχεις πρόσβαση", "shAll": "Υλικά, εκτέλεση, εργαλεία, στήσιμο, σημειώσεις", "shNote": "Γράψε κάτι μαζί (προαιρετικό)", "shIn": "Μέσα στην εφαρμογή", "shOut": "Έξω από την εφαρμογή", "shOutHow": "Στέλνει όλη τη συνταγή ως κείμενο και ως εικόνες, με όλα τα υλικά και τα εργαλεία ζωγραφισμένα.", "shPrep": "Ετοιμάζεται…", "shApps": "Viber, WhatsApp, email και άλλα", "shSave": "Αποθήκευση εικόνων", "shCopy": "Αντιγραφή κειμένου", "copied2": "Αντιγράφηκε", "sent4": "Στάλθηκε"}, "en": {"vSize": "View size", "v_l": "Large icons", "v_m": "Medium icons", "v_s": "List", "bMsg": "Message", "bShare": "Send recipe", "whichRec": "Which recipe?", "openRec": "Open recipe", "noRec": "Deleted, or you have no access", "shAll": "Ingredients, method, tools, plating, notes", "shNote": "Add a few words (optional)", "shIn": "Inside the app", "shOut": "Outside the app", "shOutHow": "Sends the whole recipe as text and as pictures, with every ingredient and tool drawn.", "shPrep": "Getting it ready…", "shApps": "WhatsApp, Viber, email and more", "shSave": "Save pictures", "shCopy": "Copy text", "copied2": "Copied", "sent4": "Sent"}, "fr": {"vSize": "Taille d'affichage", "v_l": "Grandes icônes", "v_m": "Icônes moyennes", "v_s": "Liste", "bMsg": "Message", "bShare": "Envoyer une recette", "whichRec": "Quelle recette ?", "openRec": "Ouvrir la recette", "noRec": "Supprimée, ou accès refusé", "shAll": "Ingrédients, préparation, outils, dressage, notes", "shNote": "Ajouter un mot (facultatif)", "shIn": "Dans l'application", "shOut": "Hors de l'application", "shOutHow": "Envoie toute la recette en texte et en images, avec chaque ingrédient et outil dessiné.", "shPrep": "Préparation…", "shApps": "WhatsApp, Viber, e-mail et autres", "shSave": "Enregistrer les images", "shCopy": "Copier le texte", "copied2": "Copié", "sent4": "Envoyé"}, "sr": {"vSize": "Veličina prikaza", "v_l": "Velike ikone", "v_m": "Srednje ikone", "v_s": "Lista", "bMsg": "Poruka", "bShare": "Pošalji recept", "whichRec": "Koji recept?", "openRec": "Otvori recept", "noRec": "Obrisan je ili nemaš pristup", "shAll": "Sastojci, priprema, alat, serviranje, beleške", "shNote": "Dodaj nešto (nije obavezno)", "shIn": "U aplikaciji", "shOut": "Van aplikacije", "shOutHow": "Šalje ceo recept kao tekst i kao slike, sa nacrtanim svim sastojcima i alatom.", "shPrep": "Priprema se…", "shApps": "Viber, WhatsApp, email i drugo", "shSave": "Sačuvaj slike", "shCopy": "Kopiraj tekst", "copied2": "Kopirano", "sent4": "Poslato"}, "ja": {"vSize": "表示サイズ", "v_l": "大きいアイコン", "v_m": "中くらいのアイコン", "v_s": "リスト", "bMsg": "メッセージ", "bShare": "レシピを送る", "whichRec": "どのレシピ？", "openRec": "レシピを開く", "noRec": "削除されたか、閲覧できません", "shAll": "材料、作り方、道具、盛り付け、メモ", "shNote": "ひとこと添える（任意）", "shIn": "アプリ内で送る", "shOut": "アプリの外へ送る", "shOutHow": "レシピ全体を文章と画像で送ります。材料と道具はすべて絵で入ります。", "shPrep": "準備中…", "shApps": "LINE、WhatsApp、メールなど", "shSave": "画像を保存", "shCopy": "文章をコピー", "copied2": "コピーしました", "sent4": "送信しました"}};
+for(const k in MSG)Object.assign(T[k],MSG[k],SHR[k]);
 /* the new-icon note: once, on phones, and only for people who were already using the app */
 const mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return'1'}};
 if(!mem('recipes-icon')){let old=false;try{old=Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))}catch{}if(old&&matchMedia('(pointer:coarse)').matches)$('newicon').hidden=false;else mem('recipes-icon','2')}
-$('niok').onclick=()=>{mem('recipes-icon','2');$('newicon').hidden=true};
+$('niok').onclick=()=>{mem('recipes-icon','2');$('newicon').hidden=true;drawAsk()};
 /* when a newer version is online, reload into it, unless someone is in the middle of something */
 const VER=document.querySelector('meta[name=app-version]').content;let verAt=Date.now();
 async function newer(){
@@ -412,6 +451,7 @@ async function newer(){
 }
 document.addEventListener('visibilitychange',newer);setInterval(newer,600000);
 
+{let z=0;const f=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){this._z=++z;return f.call(this)}}
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 /* a change the rules refuse comes back as "no rows", so that counts as an error too */
 const ok=async(p,rows)=>{const r=await p;if(r.error)throw r.error;if(rows&&!r.data?.length)throw{code:'42501'};return r.data};
@@ -425,11 +465,15 @@ function applySettings(){
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   document.querySelectorAll('[data-l]').forEach(e=>{e.setAttribute('aria-label',t(e.dataset.l));if(e.tagName==='BUTTON')e.title=t(e.dataset.l)});
   document.querySelectorAll('[data-p]').forEach(e=>e.placeholder=t(e.dataset.p));
-  catOptions();formLabels();drawSettings();drawAuth();draw();drawRole();if(openId)drawView();
+  catOptions();formLabels();drawSettings();drawAuth();draw();drawRole();if(openId)drawView();if(US)drawBell();if($('inbox').open)drawInbox();
 }
 function catOptions(){const v=$('f-category').value;$('f-category').innerHTML=CATS.map((c,i)=>hiddenCats.has(c)?'':`<option value="${esc(c)}">${esc(cn(i))}</option>`).join('');if(v)$('f-category').value=v}
 function formLabels(){$('ftitle').textContent=t(editId?'editT':'newT');$('fsave').textContent=t('save')}
+const VI={"l": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/>", "m": "<rect x=\"4\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"4\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"4\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/><rect x=\"13.5\" y=\"13.5\" width=\"6.5\" height=\"6.5\" rx=\"1.5\"/>", "s": "<path d=\"M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01\"/>"};
+function drawViews(){$('views').setAttribute('aria-label',t('vSize'));$('views').innerHTML=VIEWS.map(v=>`<button type="button" data-v="${v}" aria-pressed="${S.view===v}" aria-label="${esc(t('v_'+v))}" title="${esc(t('v_'+v))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">${VI[v]}</svg></button>`).join('')}
+$('views').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;change('view',v);$('views').querySelector('[aria-pressed=true]').focus()};
 function drawSettings(){
+  drawViews();
   const b=(k,v,on,html,extra='')=>`<button type="button" data-k="${k}" data-v="${v}" aria-pressed="${on}" ${extra}>${html}</button>`;
   $('langs').innerHTML=Object.entries(LANGS).map(([k,n])=>b('lang',k,S.lang===k,n,`lang="${k}"`)).join('');
   $('trall').checked=S.tr;
@@ -462,7 +506,7 @@ function drawAuth(){
   $('aforgot').hidden=amode!=='login';$('aout').hidden=amode!=='nick';
 }
 const setAuth=(m,msg='',bad=false)=>{amode=m;amsg=msg;abad=bad;drawAuth()};
-$('aalt').onclick=()=>setAuth(amode==='login'?'signup':'login');$('aforgot').onclick=()=>setAuth('forgot');$('aout').onclick=()=>sb.auth.signOut();
+$('aalt').onclick=()=>setAuth(amode==='login'?'signup':'login');$('aforgot').onclick=()=>setAuth('forgot');$('aout').onclick=()=>leave();
 $('af').onsubmit=async e=>{
   e.preventDefault();const email=$('a-mail').value.trim(),password=$('a-pass').value,here=location.origin+location.pathname;$('ago').disabled=true;amsg='';
   try{
@@ -486,8 +530,18 @@ async function enter(){
   gate(false);setAuth('login');drawRole();
   sb.from('profiles').update({last_seen:new Date().toISOString()}).eq('id',id).then(()=>{});
   await load();
-  if(/open=members/.test(location.search)&&admin()){history.replaceState(null,'',location.pathname);openSet()}
+  if(uid!==id)return;startInbox();route(location.href);
 }
+/* what a notification, or a link, asks to open */
+function route(u){
+  const p=new URL(u,location.href).searchParams,o=p.get('open'),w=p.get('with');if(!o||!uid||!loaded)return;
+  if(location.search)history.replaceState(history.state,'',location.pathname);
+  if(o==='recipe'){const id=p.get('id');if(find(id)){closeAll();openView(id)}else load().then(()=>{if(find(id)){closeAll();openView(id)}});return}
+  if(o==='members'){if(admin()){closeAll();openSet()}return}
+  if($('form').open)return;closeAll();
+  if(o==='chat')openInbox('msg','team');else if(o==='dm'&&people[w]&&w!==uid)openInbox('msg',w);else if(o==='news'||o==='alerts')openInbox(o);
+}
+const closeAll=()=>['view','set','box','inbox'].forEach(i=>$(i).open&&$(i).close());
 async function load(){
   const id=uid;
   try{
@@ -501,7 +555,7 @@ async function load(){
 async function loadCards(){if(!Z)return;const id=uid;try{const c={};for(let i=0;;i+=1000){const d=await ok(sb.from('recipe_cards').select('recipe_id,kind,sheet').order('recipe_id').range(i,i+999));d.forEach(x=>c[x.recipe_id]=x);if(d.length<1000)break}if(uid!==id)return;cards=c;for(const k in PL)delete PL[k];draw();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView()}catch(x){console.error(x)}}
 async function pages(){let a=[];for(let i=0;;i+=1000){const d=await ok(sb.from('recipes').select('id,recipe_name,category,ingredients,method,yield_or_portions,notes,source_attribution,seed,added_by,created_at,photos').order('recipe_name').order('id').range(i,i+999));a=a.concat(d);if(d.length<1000)return a}}
 $('retry').onclick=()=>{$('fail').hidden=true;load()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&loaded&&!busy&&Date.now()-lastLoad>120000)load()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&loaded&&!busy&&Date.now()-lastLoad>120000)load();if(!document.hidden&&uid&&loaded)loadInbox()});
 
 function index(r){r.ingredients=Array.isArray(r.ingredients)?r.ingredients.map(String):[];r.added_at=r.seed?null:r.created_at;r._n=norm(r.recipe_name);r._x=r._n+'\n'+norm(r.source_attribution)+'\n'+norm(r.ingredients.join('\n'));return r}
 /* "All" mixes the categories, newest additions first */
@@ -527,6 +581,7 @@ function draw(){
   $('lists').innerHTML=`<button type="button" data-g="fav" aria-pressed="${pick==='fav'}">${heart(1)}${esc(t('fav'))} <small>${num(all.filter(r=>favs.has(r.id)).length)}</small></button>`+(Z?[['sheet','cSheet',all.filter(sheetOf).length],['dish','cDish',all.filter(r=>kindOf(r)==='dish').length],['item','cItem',all.filter(r=>kindOf(r)==='item').length]].map(([g,k,m])=>m?`<button type="button" data-g="${g}" aria-pressed="${pick===g}">${esc(t(k))} <small>${num(m)}</small></button>`:'').join(''):'')+lists.map(x=>`<button type="button" data-g="${esc(x.id)}" aria-pressed="${pick===x.id}">${esc(x.name)} <small>${num(all.filter(r=>inList[x.id]?.has(r.id)).length)}</small></button>`).join('')+`<button type="button" data-g="new">+ ${esc(t('newList'))}</button>`;
   $('cats').scrollLeft=sc;$('lists').scrollLeft=sl;
   const L=lists.find(x=>x.id===pick),own=L&&(admin()||L.created_by===uid);$('lbar').hidden=!own;
+  $('grid').dataset.v=S.view;
   $('count').textContent=t('count').replace('{n}',num(hits.length));
   $('grid').innerHTML=hits.slice(0,shown).map(r=>`<button type="button" data-id="${esc(r.id)}">${art(r)}<span class="txt"><b>${esc(r.recipe_name||'—')}</b><em data-n="${esc(r.id)}">${esc(S.tr&&NT[S.lang]?.[r.id]||'')}</em><span>${esc([cn(ci(r)),src(r)].filter(Boolean).join(' · '))}</span></span></button>`).join('');
   $('none').hidden=hits.length>0;$('more').hidden=hits.length<=shown;$('clear').hidden=!q;
@@ -571,7 +626,7 @@ function drawRole(){
   if(!me)return;$('add').hidden=!canAdd();$('team').hidden=!admin();$('myrole').hidden=admin();$('myrole').textContent=t('mine').replace('{n}',roleName(role()));
   $('myface').innerHTML=face(me);$('mymail').textContent=mail;$('rmav').hidden=!me.avatar_url;if(admin()&&!$('ppl').contains(document.activeElement))drawPeople();
 }
-function drawPeople(){$('ppl').innerHTML=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>String(b.last_seen||'').localeCompare(String(a.last_seen||''))).map(p=>`<div class="pp">${face(p)}<b>${esc(nameOf(p))}<small>${esc(p.email||'')}<br>${esc(t('seen').replace('{d}',p.last_seen?when(p.last_seen):t('never')))}</small></b>${p.role==='admin'?'<span class="btn">Admin</span>':`<select data-who="${esc(p.id)}" aria-label="${esc(nameOf(p)+' – '+t('team'))}">${['viewer','member','editor'].map(k=>`<option value="${k}" ${k===p.role?'selected':''}>${esc(roleName(k))}</option>`).join('')}</select><button class="btn" type="button" data-cats="${esc(p.id)}">${esc(t('cats'))}</button>`}</div>`).join('')||`<p class="none">${esc(t('teamNone'))}</p>`}
+function drawPeople(){$('ppl').innerHTML=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>String(b.last_seen||'').localeCompare(String(a.last_seen||''))).map(p=>`<div class="pp">${face(p)}<b>${esc(nameOf(p))}<small>${esc(p.email||'')}<br>${esc(t('seen').replace('{d}',p.last_seen?when(p.last_seen):t('never')))}</small></b>${p.role==='admin'?'<span class="btn">Admin</span>':`<select data-who="${esc(p.id)}" aria-label="${esc(nameOf(p)+' – '+t('team'))}">${['viewer','member','editor'].map(k=>`<option value="${k}" ${k===p.role?'selected':''}>${esc(roleName(k))}</option>`).join('')}</select><button class="btn" type="button" data-cats="${esc(p.id)}">${esc(t('cats'))}</button>`}</div>`).join('')||`<p class="none">${esc(t('teamNone1'))}</p>`}
 async function loadPeople(){try{const P=await ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,last_seen'));people=Object.fromEntries(P.map(p=>[p.id,p]));drawRole()}catch{}}
 $('ppl').addEventListener('change',async e=>{const w=e.target.dataset.who;if(!w)return;const v=e.target.value;e.target.disabled=true;try{const d=await ok(sb.from('profiles').update({role:v}).eq('id',w).select('id,role'),1);if(d[0].role!==v)throw{code:'42501'};people[w].role=v;toast(t('saved2'))}catch(x){toast(err(x));e.target.value=people[w].role}e.target.disabled=false});
 $('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-cats]');if(b)catsBox(b.dataset.cats)});
@@ -580,7 +635,235 @@ $('nf').onsubmit=async e=>{e.preventDefault();const v=$('nick').value.trim();if(
 $('avb').onclick=()=>{$('avf').value='';$('avf').click()};
 $('avf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await shrink(f,400),p=uid+'/avatar.jpg';await ok(sb.storage.from('avatars').upload(p,b,{upsert:true,contentType:'image/jpeg'}));const url=sb.storage.from('avatars').getPublicUrl(p).data.publicUrl+'?t='+Date.now();await ok(sb.from('profiles').update({avatar_url:url}).eq('id',uid).select('id'),1);me.avatar_url=url;drawRole();toast(t('photoSaved'))}catch(x){toast(t(x?.code==='photoType'?'photoType':'photoFail'))}};
 $('rmav').onclick=async()=>{try{await ok(sb.from('profiles').update({avatar_url:null}).eq('id',uid).select('id'),1);me.avatar_url=null;drawRole()}catch(x){toast(err(x))}};
-$('out').onclick=()=>sb.auth.signOut();
+$('out').onclick=leave;
+
+/* ---- messages, news and notifications ---- */
+const VAPID="BI0NmXtGlXXUuTZeAEupqu-Wsiz7y8L4TYUR2d-Ce9pPebHYLaMFHLhxaQaDbfayc31kc-HvtMQnK9RzLaZvIjM";
+const KEEP='user_id,push_team,push_dm,push_recipes,push_presence,team_read_at,news_read_at';
+let US=null,team=[],dms=[],thr={},inTab='msg',inWho='',chan=null,pushSt='',newsMark='';
+const other=m=>m.sender_id===uid?m.recipient_id:m.sender_id,after=(a,b)=>new Date(a)>new Date(b);
+const news=()=>all.filter(r=>r.added_at).sort((a,b)=>String(b.added_at).localeCompare(String(a.added_at))).slice(0,60);
+const unTeam=()=>US?team.filter(m=>m.sender_id!==uid&&after(m.created_at,US.team_read_at)).length:0,unDm=w=>dms.filter(m=>m.recipient_id===uid&&!m.read_at&&(!w||m.sender_id===w)).length,unNews=()=>US?news().filter(r=>r.added_by!==uid&&after(r.added_at,US.news_read_at)).length:0;
+const badge=n=>n?`<i class="nb" style="font-style:normal">${n>99?'99+':num(n)}</i>`:'';
+const short=d=>{const x=new Date(d);return x.toDateString()===new Date().toDateString()?x.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):x.toLocaleDateString(loc(),{day:'numeric',month:'short'})};
+function drawBell(){const n=unTeam()+unDm()+unNews();$('bnum').hidden=!n;$('bnum').textContent=n>99?'99+':num(n);$('bell').setAttribute('aria-label',t('inbox')+(n?` (${n})`:''));try{n?navigator.setAppBadge?.(n)?.catch?.(()=>{}):navigator.clearAppBadge?.()?.catch?.(()=>{})}catch{}}
+/* what each person wants to hear about; until the table exists, how far they have read is kept on the phone */
+let noUS=false;
+async function settingsRow(id){
+  const a=await sb.from('user_settings').select(KEEP).eq('user_id',id);
+  if(a.error){if(!['42P01','PGRST205'].includes(a.error.code))throw a.error;noUS=true;let v={};try{v=JSON.parse(mem('recipes-us-'+id))||{}}catch{}const now=new Date().toISOString();v={push_team:true,push_dm:true,push_recipes:false,push_presence:true,team_read_at:now,news_read_at:now,...v};mem('recipes-us-'+id,JSON.stringify(v));return v}
+  noUS=false;return a.data[0]||(await ok(sb.from('user_settings').upsert({user_id:id},{onConflict:'user_id'}).select(KEEP)))[0];
+}
+async function loadInbox(){
+  const id=uid;if(!id)return;
+  try{
+    let [u,m,d,h]=await Promise.all([settingsRow(id),ok(sb.from('messages').select('*').order('created_at',{ascending:false}).limit(200)),ok(sb.from('dm_messages').select('*').order('created_at',{ascending:false}).limit(1000)),ok(sb.from('dm_thread_state').select('*').eq('user_id',id))]);
+    if(uid!==id)return;US=u;team=m.reverse();dms=d.reverse();thr=Object.fromEntries(h.map(x=>[x.other_id,x]));drawBell();if($('inbox').open)drawInbox();
+  }catch(x){console.error(x)}
+}
+function startInbox(){
+  loadInbox();pushCheck();if(chan)return;
+  const add=(list,m)=>{if(!list.some(x=>x.id===m.id))list.push(m);drawBell();if($('inbox').open)drawInbox()};
+  chan=sb.channel('inbox').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},e=>add(team,e.new))
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'dm_messages'},e=>{if(e.new.sender_id===uid||e.new.recipient_id===uid)add(dms,e.new)})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'dm_messages'},e=>{const m=dms.find(x=>x.id===e.new.id);if(m){m.read_at=e.new.read_at;drawBell();if($('inbox').open)drawInbox()}})
+    .on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},e=>gone(e.old.id)).on('postgres_changes',{event:'DELETE',schema:'public',table:'dm_messages'},e=>gone(e.old.id)).subscribe();
+}
+function gone(id){team=team.filter(x=>x.id!==id);dms=dms.filter(x=>x.id!==id);drawBell();if($('inbox').open)drawInbox()}
+function stopInbox(){if(chan)sb.removeChannel(chan);chan=null;US=null;team=[];dms=[];thr={};inWho='';drafts.clear();$('mtext').value='';drawBell()}
+const drafts=new Map();
+/* a shared recipe travels as "[recipe:<id>] name", with an optional note on the next line */
+const REC=/^\[recipe:([0-9a-f-]{36})\] ?([^\n]*)\n?([\s\S]*)$/i,plain=m=>{const x=REC.exec(m);return x?'🍽 '+(x[2]||t('tR'))+(x[3]?' · '+x[3]:''):m};
+const bubble=m=>{const x=REC.exec(m);if(!x)return`<p>${esc(m)}</p>`;const z=find(x[1]);return`<button type="button" class="rc" data-rc="${esc(x[1])}" ${z?'':'disabled'}>${z?art(z):''}<span><b>${esc(z?.recipe_name||x[2]||'—')}</b><em>${esc(z?t('openRec'):t('noRec'))}</em></span></button>${x[3]?`<p>${esc(x[3])}</p>`:''}`};
+const showOver=id=>{if($('view').open)$('view').close();openView(id)};
+function openInbox(tab='msg',who=''){inTab=tab;newsMark=US?.news_read_at||'';if($('inbox').open&&topBox()!==$('inbox'))$('inbox').close();if(!$('inbox').open)$('inbox').showModal();setWho(who);if(tab==='alerts')pushCheck()}
+function setWho(w){if(inWho)drafts.set(inWho,$('mtext').value);inWho=w;$('mtext').value=drafts.get(w)||'';drawInbox(true)}
+const inList_=()=>setWho('');
+const row=(w,face,name,last,time,n)=>`<button type="button" class="th${n?' un':''}" data-w="${esc(w)}">${face}<span><b>${esc(name)}</b><em>${esc(last)}</em></span>${n?badge(n):''}${time?`<time>${esc(short(time))}</time>`:''}</button>`;
+const TEAM='<span class="face" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><circle cx="9" cy="8.500" r="3.200"/><path d="M3 19c0-3.500 2.600-5.500 6-5.500s6 2 6 5.500M15.500 5.700a3 3 0 0 1 0 5.600M17.500 14c2.200.700 3.500 2.500 3.500 5"/></svg></span>';
+function drawInbox(jump){
+  if(!inWho&&inTab==='news'&&unNews())saveUS({news_read_at:new Date().toISOString()});
+  const th=!!inWho,pickW=inWho==='new',chat=th&&!pickW;
+  $('inback').hidden=!th;$('intabs').hidden=th;$('inlist').hidden=chat;$('mlog').hidden=$('mform').hidden=!chat;$('mute').hidden=!chat||inWho==='team';
+  $('inT').textContent=pickW?t('toWho'):inWho==='team'?t('team1'):th?nameOf(people[inWho]):t('inbox');
+  $('intabs').innerHTML=[['msg','tabMsg',unTeam()+unDm()],['news','tabNews',unNews()],['alerts','alerts',0]].map(([k,n,c])=>`<button type="button" data-tab="${k}" aria-pressed="${inTab===k}">${esc(t(n))}${badge(c)}</button>`).join('');
+  if(chat){drawChat(jump);return}
+  let h='';
+  if(pickW)h=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),loc())).map(p=>`<button type="button" class="th" data-w="${esc(p.id)}">${face(p)}<span><b>${esc(nameOf(p))}</b></span></button>`).join('');
+  else if(inTab==='msg'){
+    const L={};dms.forEach(m=>L[other(m)]=m);const x=team.at(-1),said=m=>(m.sender_id===uid?t('you')+': ':'')+plain(m.message);
+    h=`<button class="btn main" type="button" data-w="new" style="width:100%;margin-bottom:6px">+ ${esc(t('newMsg'))}</button>`+row('team',TEAM,t('team1'),x?(x.sender_id===uid?t('you'):nameOf(people[x.sender_id]))+': '+plain(x.message):t('teamNone1'),x?.created_at,unTeam())
+     +Object.entries(L).filter(([w,m])=>people[w]&&!(thr[w]?.deleted_at&&!after(m.created_at,thr[w].deleted_at))).sort((a,b)=>new Date(b[1].created_at)-new Date(a[1].created_at)).map(([w,m])=>row(w,face(people[w]),nameOf(people[w]),said(m),m.created_at,unDm(w))).join('');
+  }else if(inTab==='news'){
+    h=news().map(r=>`<button type="button" class="th${r.added_by!==uid&&newsMark&&after(r.added_at,newsMark)?' un':''}" data-r="${esc(r.id)}">${art(r)}<span><b>${esc(r.recipe_name||'—')}</b><em>${esc([cn(ci(r)),r.added_by&&people[r.added_by]?t('newsBy').replace('{n}',nameOf(people[r.added_by])):''].filter(Boolean).join(' · '))}</em></span><time>${esc(short(r.added_at))}</time></button>`).join('')||`<p class="none" style="padding:24px 0">${esc(t('newsNone'))}</p>`;
+  }else h=alertsHTML();
+  const y=$('inlist').scrollTop;$('inlist').innerHTML=h;$('inlist').scrollTop=jump?0:y;
+}
+function drawChat(jump){
+  const T0=inWho==='team',L=T0?team:dms.filter(m=>other(m)===inWho),e=$('mlog'),low=jump||e.scrollHeight-e.scrollTop-e.clientHeight<90,lastMe=L.findLast?.(m=>m.sender_id===uid);
+  if(!T0)$('mute').textContent=t(thr[inWho]?.muted?'unmute':'mute'),$('mute').setAttribute('aria-pressed',!!thr[inWho]?.muted);
+  e.innerHTML=L.map((m,i)=>{const my=m.sender_id===uid,p=L[i-1],who=T0&&!my&&p?.sender_id!==m.sender_id,canDelM=my||T0&&admin();return `<div class="ms${my?' me':''}">${who?`<b>${esc(nameOf(people[m.sender_id]))}</b>`:''}${bubble(m.message)}</div><div class="mt${my?' me':''}">${esc(short(m.created_at))}${!T0&&m===lastMe&&m.read_at?' · '+esc(t('seen1')):''}${canDelM?`<button type="button" data-d="${esc(m.id)}">${esc(t('delMsg'))}</button>`:''}</div>`}).join('')||`<p class="none" style="margin:auto">${esc(t('noMsgs'))}</p>`;
+  if(low)e.scrollTop=e.scrollHeight;
+  if(document.hidden)return;
+  const now=new Date().toISOString();
+  if(T0){if(unTeam())saveUS({team_read_at:now})}
+  else if(unDm(inWho)){const w=inWho;dms.forEach(m=>{if(m.recipient_id===uid&&m.sender_id===w&&!m.read_at)m.read_at=now});drawBell();sb.from('dm_messages').update({read_at:now}).eq('recipient_id',uid).eq('sender_id',w).is('read_at',null).then(()=>{})}
+}
+/* the newest message or recipe may carry a time a little ahead of this phone's clock */
+async function saveUS(v){
+  for(const [k,l] of [['team_read_at',team.at(-1)?.created_at],['news_read_at',news()[0]?.added_at]])if(v[k]&&l&&after(l,v[k]))v[k]=l;
+  const old={...US};Object.assign(US,v);drawBell();if(noUS){mem('recipes-us-'+uid,JSON.stringify(US));return true}
+  try{await ok(sb.from('user_settings').update(v).eq('user_id',uid).select('user_id'),1);return true}catch(x){if('push_dm'in v||'push_team'in v||'push_recipes'in v||'push_presence'in v){US=old;toast(err(x))}return false}
+}
+$('bell').onclick=()=>openInbox(unTeam()+unDm()||!unNews()?'msg':'news');
+$('goal').onclick=()=>{$('set').close();openInbox('alerts')};
+$('inback').onclick=inList_;
+$('intabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(!b)return;inTab=b.dataset.tab;if(inTab==='news')newsMark=US?.news_read_at||'';drawInbox(true);if(inTab==='alerts')pushCheck()};
+$('inbox').addEventListener('close',()=>{if($('inbox').open)return;if(inWho)drafts.set(inWho,$('mtext').value);inWho=''});
+$('inbox').addEventListener('cancel',e=>{if(inWho){e.preventDefault();inList_()}});
+$('mlog').onclick=e=>{const c=e.target.closest('[data-rc]');if(c){if(find(c.dataset.rc))showOver(c.dataset.rc);return}const b=e.target.closest('[data-d]');if(b)twice(b,t('delMsg2'),async()=>{const id=b.dataset.d;try{await ok(sb.from(inWho==='team'?'messages':'dm_messages').delete().eq('id',id).select('id'),1);gone(id)}catch(x){toast(err(x))}})};
+$('mute').onclick=async()=>{const w=inWho,muted=!thr[w]?.muted;try{await ok(sb.from('dm_thread_state').upsert({user_id:uid,other_id:w,muted,updated_at:new Date().toISOString()},{onConflict:'user_id,other_id'}));thr[w]={...thr[w],other_id:w,muted};if($('inbox').open)drawInbox()}catch(x){toast(err(x))}};
+$('mform').onsubmit=async e=>{
+  e.preventDefault();const w=inWho,message=$('mtext').value.trim();if(!message||$('msend').disabled)return;$('msend').disabled=true;
+  try{const T0=w==='team',m=(await ok(sb.from(T0?'messages':'dm_messages').insert(T0?{sender_id:uid,message}:{sender_id:uid,recipient_id:w,message}).select(),1))[0],L=T0?team:dms;
+    if(!L.some(x=>x.id===m.id))L.push(m);drafts.delete(w);if(inWho===w){$('mtext').value='';grow();drawInbox(true)}
+  }catch(x){toast(err(x))}finally{$('msend').disabled=false;if(inWho===w)$('mtext').focus()}
+};
+const grow=()=>{const e=$('mtext');e.style.height='auto';e.style.height=Math.min(130,e.scrollHeight+4)+'px'};
+$('mtext').oninput=grow;
+$('mtext').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('mform').requestSubmit()}};
+/* keep the writing box above the phone's keyboard */
+const fit=()=>{const v=visualViewport;if(!v)return;const e=document.documentElement.style;e.setProperty('--vv',v.height+'px');if($('inbox').open){$('inbox').style.top=innerWidth<=640?v.offsetTop+'px':'';if(inWho)$('mlog').scrollTop=$('mlog').scrollHeight}};
+visualViewport?.addEventListener('resize',fit);visualViewport?.addEventListener('scroll',()=>{if($('inbox').open&&innerWidth<=640)$('inbox').style.top=visualViewport.offsetTop+'px'});
+
+$('mrec').onclick=()=>pickRecipe(z=>{const w=inWho;$('box').close();sendTo(w,z,'').then(ok=>ok&&inWho===w&&drawInbox(true))});
+$('dmsg').onclick=()=>openInbox();
+$('dshare').onclick=()=>pickRecipe(shareBox);
+
+/* ---- sharing a whole recipe ---- */
+function pickRecipe(fn){
+  const list=()=>{const w=norm($('pkq').value).split(/\s+/).filter(Boolean),L=(w.length?all.filter(z=>w.every(k=>z._x.includes(k))).sort((a,b)=>w.every(k=>b._n.includes(k))-w.every(k=>a._n.includes(k))):hits.length?hits:all).slice(0,40);$('pkl').innerHTML=L.map(z=>`<button type="button" class="th" data-b="${esc(z.id)}">${art(z)}<span><b>${esc(z.recipe_name||'—')}</b><em>${esc(cn(ci(z)))}</em></span></button>`).join('')||`<p class="none" style="padding:18px 0">${esc(t('none'))}</p>`};
+  box(t('whichRec'),`<form><input id="pkq" type="search" autocomplete="off" aria-label="${esc(t('search'))}" placeholder="${esc(t('search'))}"></form><div id="pkl"></div>`,(b,k)=>{if(k==='click'&&find(b.dataset.b))fn(find(b.dataset.b))});
+  list();$('pkq').oninput=list;
+}
+async function sendTo(w,z,note){
+  const message=(`[recipe:${z.id}] ${(z.recipe_name||'').replace(/\n/g,' ').slice(0,200)}`+(note?'\n'+note:'')).slice(0,2000),T0=w==='team';
+  try{const m=(await ok(sb.from(T0?'messages':'dm_messages').insert(T0?{sender_id:uid,message}:{sender_id:uid,recipient_id:w,message}).select(),1))[0],L=T0?team:dms;if(!L.some(x=>x.id===m.id))L.push(m);return true}catch(x){toast(err(x));return false}
+}
+/* inside the app everybody can share; sending a recipe out of the app is for administrators and editors */
+const canOut=()=>admin()||role()==='editor';
+function shareBox(z){
+  const P=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),loc())),go=(w)=>`<button class="btn main" type="button" data-b="to" data-to="${esc(w)}">${esc(t('send'))}</button>`,x=openId===z.id&&tr?.v||z;
+  let pack=null;
+  box(t('bShare'),`<div class="th" style="border:0;padding-top:0">${art(z)}<span><b style="white-space:normal">${esc(z.recipe_name||'—')}</b><em>${esc(t('shAll'))}</em></span></div>
+  <label style="display:block;margin:6px 0 16px"><span class="lab">${esc(t('shNote'))}</span><input id="shn" maxlength="500" autocomplete="off" style="width:100%;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 12px;font-size:max(16px,1rem);min-height:48px"></label>
+  <p class="lab">${esc(t('shIn'))}</p><div class="ppg"><div class="th">${TEAM}<span><b>${esc(t('team1'))}</b></span>${go('team')}</div>${P.map(p=>`<div class="th">${face(p)}<span><b>${esc(nameOf(p))}</b></span>${go(p.id)}</div>`).join('')}</div>
+  ${canOut()?`<p class="lab">${esc(t('shOut'))}</p><p class="hint" style="margin:0 0 10px">${esc(t('shOutHow'))}</p><div class="shr">${navigator.share?`<button class="btn main" type="button" data-b="out" disabled>${esc(t('shPrep'))}</button>`:''}<button class="btn" type="button" data-b="save" disabled>${esc(t('shSave'))}</button><button class="btn" type="button" data-b="copy">${esc(t('shCopy'))}</button></div>`:''}`,async(b,k)=>{
+    if(k!=='click')return;const a=b.dataset.b,note=$('shn').value.trim();
+    if(a==='to'){b.disabled=true;if(await sendTo(b.dataset.to,z,note)){b.textContent='✓ '+t('sent4')}else b.disabled=false}
+    else if(a==='copy')navigator.clipboard.writeText((note?note+'\n\n':'')+recipeText(z,x)).then(()=>toast(t('copied2')),()=>toast(t('errAny')));
+    else if(a==='save')pack?.forEach((f,i)=>setTimeout(()=>{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),20000)},i*400));
+    else if(a==='out'){const d={title:z.recipe_name,text:(note?note+'\n\n':'')+recipeText(z,x)};try{await navigator.share(pack?.length&&navigator.canShare?.({files:pack})?{...d,files:pack}:d)}catch(e){if(e.name!=='AbortError')toast(t('errAny'))}}
+  });
+  if(canOut())recipePics(z,x).catch(e=>(console.error(e),[])).then(f=>{pack=f;const o=$('bbody').querySelector('[data-b=out]'),v=$('bbody').querySelector('[data-b=save]');if(o){o.disabled=false;o.textContent=t('shApps')}if(v)f.length?v.disabled=false:v.hidden=true});
+}
+const toolsOf=z=>{const s=sheetOf(z);return s?(Array.isArray(s.tools)?s.tools:[]).map(q=>({p:Z.toolPic(q[0],q[2]),n:Z.toolName(q[0],S.lang),s:q[1]})):Z?Z.tools((z.method||'').trim()).map(k=>({p:Z.toolPic(k),n:Z.toolName(k,S.lang)})):[]};
+/* everything there is about a recipe, as [heading, lines] */
+function recipeParts(z,x){
+  const s=sheetOf(z),A=v=>Array.isArray(v)?v:[],o=[],j=(...a)=>a.filter(Boolean).join(': '),add=(h,l)=>{l=l.filter(q=>q&&String(q).trim());if(l.length)o.push([h,l])};
+  add(t('ing'),(x.ingredients||[]).map(q=>{const h=HEAD.exec(q.trim());return h?'\n'+h[1].toLocaleUpperCase('el'):'• '+q.trim()}));
+  add(t('method'),[x.method]);add(t('notes'),[x.notes]);add(t('shTools'),toolsOf(z).map(q=>'• '+j(q.n,q.s)));
+  if(s?.kind==='dish'){add(t('shLay'),A(s.layers).map((q,i)=>`${i+1}. `+j(q.n,[q.q,q.t].filter(Boolean).join(' · '))));add(t('shPass'),A(s.steps).map((q,i)=>`${i+1}. ${q}`));add(t('shWhy'),[s.why])}
+  else if(s){add(t('shId'),A(s.facts).map(q=>'• '+j(q[0],q[1])));add(s.test?.t||t('shId'),A(s.test?.a).map(q=>'• '+j(q[2],q[3])));add(t('shUse'),A(s.uses).map(q=>'• '+j(q.n,q.t)));add(t('shBad'),A(s.bad).map((q,i)=>`${i+1}. ${q}`));add(t('shGo'),A(s.goes).map(q=>'• '+j(q[0],q[1])))}
+  return o;
+}
+const recipeText=(z,x)=>[x.recipe_name||z.recipe_name,[cn(ci(z)),z.yield_or_portions&&t('yield')+': '+z.yield_or_portions].filter(Boolean).join(' · '),...recipeParts(z,x).map(([h,l])=>'\n'+h.toLocaleUpperCase('el')+'\n'+l.join('\n').trim())].join('\n');
+/* the same as pictures, 1080 wide, with the photo, the plate and every ingredient and tool drawn */
+const loadImg=u=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u});
+async function svgImg(h,w=480){const e=new DOMParser().parseFromString(h,'text/html').querySelector('svg');if(!e)throw Error('no drawing');const v=(e.getAttribute('viewBox')||'0 0 100 100').split(/[\s,]+/).map(Number);e.setAttribute('xmlns','http://www.w3.org/2000/svg');e.setAttribute('width',w);e.setAttribute('height',w*v[3]/v[2]);return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(e)))}
+async function recipePics(z,x){
+  const W=1080,M=64,MAX=1920,FT=`"${FONTS[S.font][0]}","M PLUS Rounded 1c",system-ui,sans-serif`,ink='#1b1216',bg='#fffaf3',c0=document.createElement('canvas').getContext('2d'),s=sheetOf(z),B=[];
+  await Promise.race([document.fonts.ready,new Promise(q=>setTimeout(q,2500))]);
+  const font=(z,b)=>`${b?800:500} ${z}px ${FT}`;
+  const wrap=(txt,w,f)=>{c0.font=f;const o=[];for(const para of String(txt).replace(/\r/g,'').split('\n')){let l='';for(let q of para.split(/(?<=\s)/)){while(c0.measureText(q.trimEnd()).width>w){let n=q.length;while(n>1&&c0.measureText(l+q.slice(0,n)).width>w)n--;o.push(l+q.slice(0,n));q=q.slice(n);l=''}if(l&&c0.measureText((l+q).trimEnd()).width>w){o.push(l);l=''}l+=q}o.push(l)}return o};
+  const text=(txt,size,{b=0,col=ink,x=M,w=W-2*M,lead=1.38,after=0,keep=0}={})=>{const f=font(size,b),L=wrap(txt,w,f);L.forEach((l,i)=>B.push({h:size*lead+(i===L.length-1?after:0),keep:keep||0,d:(c,y)=>{c.font=f;c.fillStyle=col;c.textBaseline='top';c.fillText(l,x,y+size*(lead-1)/2)}}))};
+  const head=h=>{B.push({h:26,keep:1,d(){}});text(h,40,{b:1,after:14,keep:1})};
+  const pic=(i,h,fill)=>B.push({h:h+24,d:(c,y)=>{c.save();c.beginPath();c.roundRect?c.roundRect(M,y,W-2*M,h,34):c.rect(M,y,W-2*M,h);c.clip();c.fillStyle=fill;c.fillRect(M,y,W-2*M,h);const k=Math.min((W-2*M)/i.width,h/i.height);c.drawImage(i,(W-i.width*k)/2,y+(h-i.height*k)/2,i.width*k,i.height*k);c.restore()}});
+  const tiles=async(T,fill)=>{const n=4,g=22,w=(W-2*M-g*(n-1))/n,f=font(25,1),f2=font(23,0);
+    const I=await Promise.all(T.map(q=>svgImg(q.p,340).catch(()=>null)));
+    for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({i:I[a+i],l:wrap(q.n||'',w,f),m:q.s?wrap(q.s,w,f2):[]})),h=w*.86+14+Math.max(...R.map(q=>q.l.length*32+q.m.length*30))+24;
+      B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g);c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y,w,w*.86,26):c.rect(X,y,w,w*.86);c.fill();if(q.i){const k=Math.min(w*.84/q.i.width,w*.76/q.i.height);c.drawImage(q.i,X+(w-q.i.width*k)/2,y+(w*.86-q.i.height*k)/2,q.i.width*k,q.i.height*k)}c.textBaseline='top';c.fillStyle=ink;c.font=f;q.l.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+j*32));c.font=f2;c.fillStyle='#5c4f43';q.m.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+q.l.length*32+j*30))})})}};
+  const hue0=s?Z.hx(s.bg,HUE[ci(z)]):HUE[ci(z)],A=v=>Array.isArray(v)?v:[];
+  text(x.recipe_name||z.recipe_name||'—',62,{b:1,lead:1.18,after:8});
+  text([cn(ci(z)),z.yield_or_portions&&t('yield')+': '+z.yield_or_portions].filter(Boolean).join(' · '),30,{col:'#5c4f43',after:26});
+  for(const p of pics(z).slice(0,6))try{const u=URL.createObjectURL(await(await fetch(purl(p))).blob()),i=await loadImg(u);pic(i,Math.min(900,(W-2*M)*i.height/i.width),'#f5ebdd')}catch(e){console.error(e)}
+  if(s)try{pic(await svgImg(s.kind==='dish'?Z.plan(s,1,''):Z.mini({free:1,plate:{d:23},d:s.hero},''),900),820,hue0)}catch(e){console.error(e)}
+  head(t('ing'));let run=[];const flush=async()=>{if(run.length)await tiles(run,hue0);run=[]};
+  for(let i=0;i<z.ingredients.length;i++){const raw=z.ingredients[i].trim(),c=String(x.ingredients?.[i]??raw).trim();if(!raw)continue;if(HEAD.exec(raw)){await flush();text((HEAD.exec(c)||[,c])[1],32,{b:1,after:12,keep:1});continue}run.push({p:Z?Z.ing(raw).s:'',n:c})}await flush();
+  const T=toolsOf(z);if(T.length){head(t('shTools'));await tiles(T,'#ffffff')}
+  if(s?.kind==='dish')try{const i=await svgImg(Z.side(s,''),900);head(t('shSide'));pic(i,Math.min(520,(W-2*M)*i.height/i.width),'#ffffff')}catch(e){console.error(e)}
+  if(s&&s.kind!=='dish'){if(A(s.test?.a).length){head(s.test.t||t('shId'));await tiles(s.test.a.map(q=>({p:Z.test(q[0],q[1],''),n:q[2],s:q[3]})),'#ffffff')}if(A(s.uses).length){head(t('shUse'));await tiles(s.uses.map(q=>({p:Z.mini(q,''),n:q.n,s:q.t})),hue0)}}
+  const skip=[t('ing'),t('shTools'),s&&s.kind!=='dish'?t('shUse'):'',s&&s.kind!=='dish'?s.test?.t:''];
+  recipeParts(z,x).filter(([h])=>!skip.includes(h)).forEach(([h,l])=>{head(h);l.forEach(q=>text(q,31,{after:7}))});
+  /* flow the pieces into pages; a heading never stays alone at the foot of one */
+  const pages=[[]];let y=0;const room=MAX-2*M-40;
+  B.forEach((b,i)=>{let need=b.h;for(let k=i;B[k]?.keep&&B[k+1];k++)need+=B[k+1].h;if(y&&y+need>room&&!(i&&B[i-1].keep&&y+b.h<=room)){pages.push([]);y=0}pages.at(-1).push([b,y]);y+=b.h});
+  const logo=await loadImg('icon-192.png').catch(()=>null),base=(z.recipe_name||'recipe').replace(/[\\/:*?"<>|\n]+/g,' ').trim().slice(0,60),out=[];
+  for(let i=0;i<pages.length;i++){const last=pages[i].at(-1),H=Math.round(M*2+40+last[1]+last[0].h),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,W,H);pages[i].forEach(([b,q])=>b.d(g,M+q));
+    if(logo)g.drawImage(logo,W-M-48,H-68,48,48);g.font=font(24,1);g.fillStyle='#5c4f43';g.textBaseline='middle';g.fillText(t('title')+(pages.length>1?`  ${i+1}/${pages.length}`:''),M,H-44);
+    const bl=await new Promise(q=>c.toBlob(q,'image/jpeg',.9));if(bl)out.push(new File([bl],`${base}${pages.length>1?' '+(i+1):''}.jpg`,{type:'image/jpeg'}))}
+  return out;
+}
+
+/* push: on only after someone presses the button; each phone is registered on its own */
+const pushOK='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window,isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const swReg=async()=>{await navigator.serviceWorker.register('sw.js');return navigator.serviceWorker.ready};
+const keyBytes=()=>Uint8Array.from(atob(VAPID.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+async function pushSave(fresh){
+  const g=await swReg();let s=await g.pushManager.getSubscription();if(s&&fresh){await s.unsubscribe();s=null}
+  s??=await g.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes()});
+  const j=s.toJSON(),r=await sb.from('push_subscriptions').upsert({user_id:uid,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth},{onConflict:'endpoint'});
+  /* the address may still belong to whoever used this phone before: take a new one */
+  if(r.error){if(fresh)throw r.error;return pushSave(true)}
+}
+async function pushCheck(){
+  const id=uid;let st='no';
+  if(!pushOK)st=isIos&&!isApp()?'ios':'no';
+  else if(Notification.permission==='denied')st='denied';
+  else if(Notification.permission==='granted'&&(mem('recipes-push')===id||mem('recipes-push')===null&&await(await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()))try{await pushSave();mem('recipes-push',id);st='on'}catch(x){console.error(x);st='off'}
+  else st=isIos&&!isApp()?'ios':'off';
+  if(uid!==id)return;pushSt=st;drawAsk();if($('inbox').open&&inTab==='alerts'&&!inWho)drawInbox();
+}
+async function pushOn(b){
+  b.disabled=true;
+  try{const p=await Notification.requestPermission();if(p==='granted'){await pushSave(true);mem('recipes-push',uid)}}catch(x){console.error(x);toast(t('pBad'))}
+  await pushCheck();
+}
+async function pushOff(){
+  mem('recipes-push','');
+  try{const s=await(await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();if(s){await sb.from('push_subscriptions').delete().eq('endpoint',s.endpoint);await s.unsubscribe()}}catch(x){console.error(x)}
+}
+/* signing out also stops this phone from getting that person's notifications */
+async function leave(){if(pushOK)await Promise.race([pushOff(),new Promise(r=>setTimeout(r,4000))]);sb.auth.signOut()}
+function drawAsk(){$('pushask').hidden=!(uid&&loaded&&(pushSt==='off'||pushSt==='ios')&&!mem('recipes-ask')&&$('newicon').hidden)}
+$('pay').onclick=()=>{mem('recipes-ask','1');drawAsk();openInbox('alerts')};
+$('pan').onclick=()=>{mem('recipes-ask','1');drawAsk()};
+function alertsHTML(){
+  const st={on:'pOn',off:'pOff',ios:'pIos',denied:'pDenied',no:'pNo'}[pushSt];
+  const sw=(k,a,b)=>`<label class="sw"><span>${esc(t(a))}${b?`<small>${esc(t(b))}</small>`:''}</span><input type="checkbox" role="switch" data-us="${k}" ${US?.[k]?'checked':''} ${US?'':'disabled'}></label>`;
+  return `<div class="note" style="margin-top:4px" role="status"><p${pushSt==='on'||pushSt==='off'?' style="font-weight:700"':''}>${st?esc(t(st)):'…'}</p>${pushSt==='off'?`<button class="btn main" type="button" data-p="on" style="margin-top:12px;min-height:50px">${esc(t('pEnable'))}</button>`:pushSt==='on'?`<div class="row" style="margin-top:12px"><button class="btn main" type="button" data-p="test">${esc(t('pTest'))}</button><button class="btn" type="button" data-p="off" style="background:var(--card)">${esc(t('pDisable'))}</button></div>`:''}</div>
+  ${noUS?'':`<p class="lab" style="margin-top:24px">${esc(t('pWhat'))}</p>${sw('push_dm','pDm')}${sw('push_team','pTeam')}${sw('push_recipes','pRec','pRec2')}${admin()?sw('push_presence','pPre','pPre2'):''}`}`;
+}
+$('inlist').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;const{w,r,p}=b.dataset;
+  if(w)setWho(w);
+  else if(r){if(find(r))showOver(r)}
+  else if(p==='on')pushOn(b);
+  else if(p==='off'){b.disabled=true;await pushOff();pushCheck()}
+  else if(p==='test'){b.disabled=true;try{const d=await sb.functions.invoke('send-push',{body:{}});if(d.error||!d.data?.delivered)throw d.error||d.data;toast(t('pTested'))}catch(x){console.error(x);toast(t('pTestBad'))}b.disabled=false}
+};
+$('inlist').addEventListener('change',async e=>{const k=e.target.dataset.us;if(!k||!US)return;const v=e.target.checked;if(!await saveUS({[k]:v}))e.target.checked=!v});
+navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='navigate'&&e.data.url)loadInbox().then(()=>route(e.data.url))});
 
 /* ---- one recipe ---- */
 const find=id=>all.find(r=>r.id===id);
@@ -598,7 +881,7 @@ function drawView(){
   <div class="row"${vtab?' hidden':''}>${ed?`<button class="btn main" type="button" data-a="photo" ${busy?'disabled':''}>${esc(t(busy?'uploading':'addPhoto'))}</button>`:''}${b('list','toList')}${ed?b('edit','edit'):''}${canDel(r)?b('del','del'):''}${b('report','report')}</div>
   <label class="trl"><span>${esc(t('tr'))}</span><select id="trs"><option value="">${esc(t('orig'))}</option>${Object.entries(TL).map(([k,n])=>`<option value="${k}" ${tr?.to===k?'selected':''}>${n}</option>`).join('')}</select></label>${tr?`<p class="note" role="status" style="margin-top:10px">${esc(t(tr.same?'trSame':tr.v?'trNote2':'translating'))}</p>`:''}
   ${vtab?sheetHTML(r,x,tl):`<div class="cols"><section><h3>${esc(t('ing'))}</h3>${ing.length?`<ul>${ing.map((z,k)=>{const h=HEAD.exec(z.trim()),o=tl&&norm(z)!==norm(r.ingredients[k])?`<small>${esc((HEAD.exec(r.ingredients[k].trim())||[,r.ingredients[k]])[1])}</small>`:'';return `<li${h?' class="h"':''}>${esc(h?h[1]:z)}${o}</li>`}).join('')}</ul>`:`<p class="none">${esc(t('noIng'))}</p>`}</section>
-  <section><h3>${esc(t('method'))}</h3>${m?`<p class="pre">${esc(m)}</p>`:`<p class="none">${esc(t('noMethod'))}</p>`}${no?`<div class="note"><h3>${esc(t('notes'))}</h3><p class="pre">${esc(no)}</p></div>`:''}</section></div>`}</div>`;
+  <section><h3>${esc(t('method'))}</h3>${m?`<p class="pre">${esc(m)}</p>`:`<p class="none">${esc(t('noMethod'))}</p>`}${no?`<div class="note"><h3>${esc(t('notes'))}</h3><p class="pre">${esc(no)}</p></div>`:''}</section></div>`}</div><div class="dock"><button type="button" data-a="msg">${$('dmsg').innerHTML}</button><button type="button" class="hot" data-a="share">${$('dshare').innerHTML}</button></div>`;
   const h=$('view').querySelector('.hero');h.scrollLeft=sl;$('view').scrollTop=st;
 }
 /* the sheet's own words, as [owner, key] pairs, so that they can be translated in one go */
@@ -632,7 +915,7 @@ function sheetBody(r,x,tl,s0){
   }else b=ig+tl2;
   return `<div id="sheet" style="--shb:${s?Z.hx(s.bg,HUE[i]):HUE[i]}">${b}${s?`<p class="ft">${esc(t('shFoot'))}</p>`:''}</div>${!s&&canEdit(r)?`<div class="kd"><span>${esc(t('kIs'))}</span>${[['dish','kDish'],['item','kItem']].map(([k,n])=>`<button class="btn${kindOf(r)===k?' main':''}" type="button" data-a="kind" data-v="${k}" aria-pressed="${kindOf(r)===k}">${esc(t(n))}</button>`).join('')}</div>`:''}`;
 }
-$('view').addEventListener('close',()=>{openId=null;tr=null});
+$('view').addEventListener('close',()=>{if($('view').open)return;openId=null;tr=null});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-close]');if(b){const d=b.closest('dialog');d===$('form')?leaveForm():d.close()}else if(e.target===$('view')||e.target===$('set')||e.target===$('box'))e.target.close()});
 /* Translation goes through Google Translate. Greek lines and Latin-script lines are sent apart,
    because a mixed text is otherwise read as one language and half of it stays as it was. */
@@ -681,6 +964,7 @@ async function nameCards(){
 }
 const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id)drawView()});
 const wipe=P=>P.length&&sb.storage.from('recipe-photos').remove(P.flatMap(p=>[p,p.replace('.jpg','_s.jpg')])).catch(()=>{});
+$('view').addEventListener('click',e=>{const a=e.target.closest('.dock [data-a]')?.dataset.a;if(a==='msg')openInbox();if(a==='share'&&find(openId))shareBox(find(openId))});
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=openId,r=find(id),a=b.dataset.a;if(!r)return;
   if(a==='fav'){const was=favs.has(id);was?favs.delete(id):favs.add(id);drawView();draw();const F=sb.from('favorites');try{await ok(was?F.delete().eq('user_id',uid).eq('recipe_id',id):F.upsert({user_id:uid,recipe_id:id},{onConflict:'user_id,recipe_id',ignoreDuplicates:true}))}catch(x){was?favs.add(id):favs.delete(id);draw();if(openId===id)drawView();toast(err(x))}}
@@ -744,20 +1028,20 @@ history.scrollRestoration='manual';
 /* one spare history entry, so that the phone's back closes what is open instead of leaving the app */
 const arm=()=>{if(!history.state?.back)history.pushState({back:1},'')};
 function keep(){trail.push({q,cat,pick,shown,y:scrollY});if(trail.length>30)trail.shift();arm()}
-const topBox=()=>['ask','box','form','set','view'].map($).find(d=>d.open);
+const topBox=()=>[...document.querySelectorAll('dialog[open]')].sort((a,b)=>(b._z||0)-(a._z||0))[0];
 const canBack=()=>!!topBox()||trail.length>0;
 /* the browser may answer the same swipe with its own back, so two steps this close together count as one */
 let stepped=0;
 function goBack(){
   if(Date.now()-stepped<600)return;stepped=Date.now();
-  const d=topBox();if(d){d===$('form')?leaveForm():d.close();return}
+  const d=topBox();if(d){d===$('form')?leaveForm():d===$('inbox')&&inWho?inList_():d.close();return}
   const p=trail.pop();if(!p)return;({q,cat,pick,shown}=p);$('search').value=q;draw();scrollTo({top:p.y,behavior:'instant'});
 }
 addEventListener('popstate',e=>{if(e.state?.back||!canBack())return;goBack();if(canBack())arm()});
 /* the list behind an open recipe must be where it was left once the recipe closes */
 let spot=null;
 new MutationObserver(()=>{const d=topBox();if(d){spot??=scrollY;arm()}}).observe($('app').parentNode,{subtree:true,attributes:true,attributeFilter:['open']});
-['view','set','form','box','ask'].forEach(i=>$(i).addEventListener('close',()=>{if(topBox()||spot===null)return;const y=spot;spot=null;scrollTo({top:y,behavior:'instant'})}));
+['view','set','form','box','ask','inbox'].forEach(i=>$(i).addEventListener('close',()=>{if(topBox()||spot===null)return;const y=spot;spot=null;scrollTo({top:y,behavior:'instant'})}));
 let sw=null;
 addEventListener('touchstart',e=>{
   sw=null;const d=topBox(),f=e.target.closest?.('input,select,textarea'),c=e.target.closest?.('#cats,#lists')||f&&(d!==$('form')||f===document.activeElement),h=e.target.closest?.('.hero');
@@ -777,7 +1061,7 @@ else sb.auth.onAuthStateChange((ev,s)=>{
   if(ev==='PASSWORD_RECOVERY')amode='recovery';
   const id=s?.user?.id||null;if(id===uid&&ev!=='INITIAL_SESSION'&&ev!=='PASSWORD_RECOVERY')return;
   uid=id;mail=s?.user?.email||'';
-  if(!id){trail.length=0;base=null;me=null;all=[];cards={};loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
+  if(!id){stopInbox();trail.length=0;base=null;me=null;all=[];cards={};loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
   setTimeout(enter,0);
 });
 }
