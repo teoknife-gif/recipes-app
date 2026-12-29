@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.3">
+<meta name="app-version" content="2026-12-28.4">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -774,7 +774,7 @@ function recipeParts(z,x){
   const s=sheetOf(z),A=v=>Array.isArray(v)?v:[],o=[],j=(...a)=>a.filter(Boolean).join(': '),add=(h,l)=>{l=l.filter(q=>q&&String(q).trim());if(l.length)o.push([h,l])};
   add(t('ing'),(x.ingredients||[]).map(q=>{const h=HEAD.exec(q.trim());return h?'\n'+h[1].toLocaleUpperCase('el'):'• '+q.trim()}));
   add(t('method'),[x.method]);add(t('notes'),[x.notes]);add(t('shTools'),toolsOf(z).map(q=>'• '+j(q.n,q.s)));
-  if(s?.kind==='dish'){add(t('shLay'),A(s.layers).map((q,i)=>`${i+1}. `+j(q.n,[q.q,q.t].filter(Boolean).join(' · '))));add(t('shPass'),A(s.steps).map((q,i)=>`${i+1}. ${q}`));add(t('shWhy'),[s.why])}
+  if(s?.kind==='dish'){add(t('shLay'),[...A(s.layers).map((q,i)=>`${i+1}. `+j(q.n,[q.q,q.t].filter(Boolean).join(' · '))),s.plate?.n?'• '+j(s.plate.n,s.plate.q):'']);add(t('shPass'),A(s.steps).map((q,i)=>`${i+1}. ${q}`));add(t('shWhy'),[s.why])}
   else if(s){add(t('shId'),A(s.facts).map(q=>'• '+j(q[0],q[1])));add(s.test?.t||t('shId'),A(s.test?.a).map(q=>'• '+j(q[2],q[3])));add(t('shUse'),A(s.uses).map(q=>'• '+j(q.n,q.t)));add(t('shBad'),A(s.bad).map((q,i)=>`${i+1}. ${q}`));add(t('shGo'),A(s.goes).map(q=>'• '+j(q[0],q[1])))}
   return o;
 }
@@ -797,7 +797,7 @@ async function recipePics(z,x){
   const hue0=s?Z.hx(s.bg,HUE[ci(z)]):HUE[ci(z)],A=v=>Array.isArray(v)?v:[];
   text(x.recipe_name||z.recipe_name||'—',62,{b:1,lead:1.18,after:8});
   text([cn(ci(z)),z.yield_or_portions&&t('yield')+': '+z.yield_or_portions].filter(Boolean).join(' · '),30,{col:'#5c4f43',after:26});
-  for(const p of pics(z).slice(0,6))try{const u=URL.createObjectURL(await(await fetch(purl(p))).blob()),i=await loadImg(u);pic(i,Math.min(900,(W-2*M)*i.height/i.width),'#f5ebdd')}catch(e){console.error(e)}
+  for(const p of pics(z))try{const u=URL.createObjectURL(await(await fetch(purl(p))).blob()),i=await loadImg(u);pic(i,Math.min(900,(W-2*M)*i.height/i.width),'#f5ebdd')}catch(e){console.error(e)}
   if(s)try{pic(await svgImg(s.kind==='dish'?Z.plan(s,1,''):Z.mini({free:1,plate:{d:23},d:s.hero},''),900),820,hue0)}catch(e){console.error(e)}
   head(t('ing'));let run=[];const flush=async()=>{if(run.length)await tiles(run,hue0);run=[]};
   for(let i=0;i<z.ingredients.length;i++){const raw=z.ingredients[i].trim(),c=String(x.ingredients?.[i]??raw).trim();if(!raw)continue;if(HEAD.exec(raw)){await flush();text((HEAD.exec(c)||[,c])[1],32,{b:1,after:12,keep:1});continue}run.push({p:Z?Z.ing(raw).s:'',n:c})}await flush();
