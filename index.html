@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-29.5">
+<meta name="app-version" content="2026-12-29.6">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -370,7 +370,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 <script src="sheets.js?v=6"></script>
 <script src="photos.js?v=5"></script>
 <script src="scale.js?v=1"></script>
-<script src="allergens.js?v=2"></script>
+<script src="allergens.js?v=3"></script>
 <script src="order.js?v=1"></script>
 <script src="find.js?v=1"></script>
 <script src="kitchen.js?v=3"></script>
@@ -647,7 +647,7 @@ let offAt=0,phAt=0;
 const offBar=()=>{$('offb').hidden=!offAt;if(offAt&&KT)$('offb').textContent='⚠ '+KT.fill('off',{d:when(offAt)})};
 function take({R,P,V,L,M,H},id){
   all=R.map(index);people=Object.fromEntries(P.map(p=>[p.id,p]));favs=new Set(V.map(x=>x.recipe_id));lists=L;inList={};M.forEach(x=>(inList[x.list_id]??=new Set()).add(x.recipe_id));hiddenCats=new Set(admin()?[]:H.map(x=>x.category));
-  if(people[id])me=people[id];loaded=true;
+  alLink();if(people[id])me=people[id];loaded=true;
 }
 async function fromPhone(id){
   if(loaded)return;const o=await keptO('core',id,true);if(uid!==id||loaded||!o)return;take(o.v,id);phAt=o.at;cards=await keptO('cards',id)||{};const a=await keptO('al',id);if(a){AL=a;noAL=false}
@@ -703,6 +703,8 @@ function qAsk(r,k,n){
 function scaled(z,x){const f=scOf(z.id);if(f===1||!SCL)return[z,x];return[{...z,yield_or_portions:sc.base?`${num(qWant())} (×${fmtF(f)})`:[z.yield_or_portions,'×'+fmtF(f)].filter(Boolean).join(' ')},{...x,ingredients:(x.ingredients||[]).map((q,k)=>HEAD.test(String(q).trim())?q:qText(String(q),z.ingredients[k]??q,f))}]}
 /* ---- allergens ---- */
 const alSum=r=>{let h=5381;for(const c of r.recipe_name+'\n'+r.ingredients.join('\n')+'\n'+(r.method||''))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+/* the kitchen's own sauces and stocks are read once, so that a dish shows what they hold */
+function alLink(){ALG?.link(all);for(const r of all){delete r._a;delete r._al}}
 /* v: 2 has it, 1 maybe; ok: a person has checked it and nothing changed since */
 function alOf(r){
   if(!ALG)return{ok:false,old:false,m:{}};const row=AL[r.id];if(r._al&&r._alr===row)return r._al;
@@ -1227,7 +1229,7 @@ async function nameCards(){
   try{const R=await lines(W.map(r=>r.recipe_name.replace(/\n/g,' ')),to);W.forEach((r,i)=>N[r.id]=norm(R[i])===norm(r.recipe_name)?'':R[i])}catch{W.forEach(r=>N[r.id]='')}
   naming=false;if(to===S.lang&&S.tr){$('grid').querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]||'');nameCards()}
 }
-const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id){if('yield_or_portions'in d&&SCL)sc.base=SCL.base(d.yield_or_portions);drawView()}});
+const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);alLink();if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id){if('yield_or_portions'in d&&SCL)sc.base=SCL.base(d.yield_or_portions);drawView()}});
 /* the page is drawn again a moment later, so that the tap that left the field still finds its button */
 $('view').addEventListener('change',e=>{const i=e.target.id;if(i!=='qbase'&&i!=='qwant'||sc.id!==openId)return;const v=qNum(e.target.value);if(i==='qbase')sc.base=v;else if(v&&sc.base)sc.f=Math.abs(v/sc.base-1)<1e-9?1:v/sc.base;const id=openId;setTimeout(()=>{if(openId===id)drawView()},300)});
 $('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&/^q(base|want)$/.test(e.target.id))e.target.blur()});
@@ -1297,7 +1299,7 @@ $('ff').onsubmit=async e=>{
   $('ferr').hidden=true;$('fsave').disabled=true;$('fsave').textContent=t('saving');const id=editId;
   try{
     if(id){tr=null;await save(id,d);shut()}
-    else{const x=name+d.ingredients.join()+d.method,g=/[α-ωά-ώ]/i.test(x),en=/[a-z]/i.test(x),n=(await ok(sb.from('recipes').insert({...d,added_by:uid,language:g?en?'mixed':'el':'en'}).select(),1))[0];all.push(index(n));draw();shut();openView(n.id)}
+    else{const x=name+d.ingredients.join()+d.method,g=/[α-ωά-ώ]/i.test(x),en=/[a-z]/i.test(x),n=(await ok(sb.from('recipes').insert({...d,added_by:uid,language:g?en?'mixed':'el':'en'}).select(),1))[0];all.push(index(n));alLink();draw();shut();openView(n.id)}
     toast(t('saved'));
   }catch(x){fail(err(x))}finally{$('fsave').disabled=false;$('fsave').textContent=t('save')}
 };
