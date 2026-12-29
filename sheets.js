@@ -109,7 +109,7 @@ const kale=sprig('#3f7a34','#5a9a48',1.15);
 const ING=[
 ['fishs',/fish sauce|nam pla|garum|γαρο/,()=>btl('#a8602c')],
 ['oyst',/oyster sauce|hoisin|teriyaki|yakiniku/,()=>btl('#4a2418')],
-['stock',/stock|broth|fond\b|bouillon|consomm|ζωμο|φοντο|μπισκ|bisque|dashi|\bjus\b|demi/,()=>pot('#b9702e')],
+['stock',/stock|broth|fond\b|bouillon|consomm|ζωμο|φοντο|μπισκ(?!οτ)|bisque|dashi|\bjus\b|demi/,()=>pot('#b9702e')],
 ['vin',/vinegar|vinaigre(?!tte)|ξυδι|ξιδι|xeres|μπαλσαμικο|βαλσαμικο|balsami/,(z)=>btl(/balsam|βαλσαμ|μπαλσαμ|red|κοκκιν|rouge/.test(z)?'#6b2230':'#e6d08a')],
 ['choc',/chocolat|σοκολατ|couverture|κουβερτουρ|valrhona|guanaja|jivara|ivoire|dulcey|illanka|manjari|gianduja|τζαντουγια/,(z)=>/white|λευκ|ασπρ|ivoire|dulcey|blanc/.test(z)?choc('#fff0d0','#ffe0a6'):choc('#6b3a1c','#8a5230')],
 ['cocoa',/cocoa|cacc?ao|κακαο/,()=>heap('#6b3a1c','#a8703f')],
@@ -130,10 +130,10 @@ const ING=[
 ['flour',/maizen|corn ?flour|corn ?starch|κορν ?φλ|κορν|starch|αμυλο|flour|αλευρ|farine|σιμιγδ|semolin|tapioca|panko|πανκο|crumb|φρυγαν|πολεντ|polent/,(z)=>bag(/panko|crumb|φρυγ|σιμιγ|semol|polent|πολεντ/.test(z)?'#f0b04a':'#ffd98a')],
 ['yeast',/yeast|μαγια|προζυμ|sourdough|levure/,()=>cubesI('#e6d3ae')],
 ['bakep',/baking|μπεικιν|bicarb|σοδα(?!.*νερο)/,()=>jar('#ffffff','#e4384f')],
-['oil',/\boil\b|λαδι|ελαιο|huile|evoo|σπορελ/,(z)=>/olive|ελιασ|ελαιολ|evoo|παρθεν/.test(z)?btl('#a9b83a'):/sesam|σουσαμ/.test(z)?btl('#c9822e'):/chil|τσιλ|καυτερ/.test(z)?btl('#e4572e'):btl('#ffd95a')],
+['oil',/\boil\b|(^|[^χκ])λαδι|ελαιο|huile|evoo|σπορελ/,(z)=>/olive|ελιασ|ελαιολ|evoo|παρθεν/.test(z)?btl('#a9b83a'):/sesam|σουσαμ/.test(z)?btl('#c9822e'):/chil|τσιλ|καυτερ/.test(z)?btl('#e4572e'):btl('#ffd95a')],
 ['soy',/soy(?! ?(milk|lec))|soya|soja|σογια|tamari|ponzu|πονζ|worcest|kikkoman/,()=>btl('#3a1f18','#e4384f')],
 ['wine',/\bwine|κρασι|\bvin\b|champagn|σαμπαν|prosec|\bport\b|\bporto\b|\bπορτο\b|marsala|μαρσαλ|madeir|sherry|vermout|βερμουτ/,(z)=>wine(/white|λευκ|ασπρ|blanc|champ|σαμπ|prosec|vermou/.test(z)?'#cfd98a':'#7a1f36')],
-['spirit',/sake\b|σακε|mirin|μιριν|ouzo|ουζο|pastis|rum\b|ρουμι|vodka|βοτκα|tequil|τεκιλ|metzcal|mezcal|whisk|ουισκι|bourbon|cognac|κονιακ|brandy|μπραντι|gin\b|τζιν\b|liqu|λικερ|grand marn|pisco|τσιπουρ|μαστιχα λικ|beer|μπυρα|zivania|ζιβαν|amaretto|cointreau|cider|μηλιτ/,()=>wine('#bfe3f2')],
+['spirit',/sake\b|σακε|mirin|μιριν|ouzo|ουζο|pastis|rum\b|ρουμι|vodka|βοτκα|tequil|τεκιλ|metzcal|mezcal|whisk|ουισκι|bourbon|cognac|κονιακ|brandy|μπραντι|gin\b|τζιν\b|liqu(?!id)|λικερ|grand marn|pisco|τσιπουρ|μαστιχα λικ|beer|μπυρα|zivania|ζιβαν|amaretto|cointreau|cider|μηλιτ/,()=>wine('#bfe3f2')],
 ['hot',/tabasco|ταμπασκ|sriracha|σριρατσ|gochu|gojud|gochj|kochuj|tom ya?u?m|κοτσουτζ|harissa|χαρισ|sambal|chil(l)?i (sauce|paste)|hot sauce/,()=>btl('#e4384f','#3f9a3c')],
 ['ketch',/ketchup|κετσαπ|bbq|μπαρμπεκ/,()=>btl('#c9203f','#ffffff')],
 ['must',/mustard|μουσταρδ|moutarde|dijon|ντιζον|σιναπ/,(z)=>/seed|σπορ|cress/.test(z)?seedI('#e0b04a','#b98a2a'):jar('#e6b422','#3f9a3c')],
@@ -264,11 +264,39 @@ const no=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowe
 const words=x=>(no(x).match(/\p{L}+|\d+/gu)||[]).map(w=>'¦'+w+'¦').join(' ');
 const rx=re=>new RegExp(re.source.replace(/ \?/g,'(?:¦ ¦)?').replace(/ (?!¦)/g,'¦ ¦').replace(/¦(?= ¦ ¦)/g,'').replace(/\\b/g,'¦'));
 for(const r of ING)r[1]=rx(r[1]);
+/* names that the general list below would mistake for something else: checked first, on plain lower-case text */
+const FIX=[
+[/μοτ[σζ]αρ|mozz|fior di latte|bocconc|μποκοντσιν|burrat|μπουρατ|stracciatel|στρατσιατ/,'burr'],
+[/^(?!.*(κρεμα|cream|ζωμο|σαλτσ|sauce|αφροσ|λαδι|πουρε|πατατ|ραβιολ|μπιφτεκ|μαντολατ|νιοκ|frites|σαλατ|mac &|ριζοτ)).*(πεκορ|pecor|parmes|παρμεζ|grana pad|γραβιερ|cheddar|τσενταρ|manchego|\bcomte|gruyer|gouda|γκουντ|fontin|raclett|ricott|ρικοτ|μανουρ|manour|ανθοτυρ|κεφαλοτυρ|scam?orz|scarmorz|χαλλ?ουμ|hallo?um|μυζηθρ|κασερ|τηλεμε|τσαλαφουτ|blue cheese|μπλε τυρι)/,'cheese'],
+[/^(?!.*(γαριδ|shrimp|prawn|garlic|ginger|onion|jambon)).*(κιμα.*μοσχ|μοσχ.*κιμα|minced|κιμασ)/,'mince'],
+[/^(?!.*(ζωμο|demi|jus|stock|σαλτσ|αλατι)).*(μοσχαρ|μπριζολ|χοιριν|μπιφτεκ|βοδιν|ψαρονεφρ|pull pork)/,'meat'],[/bread pain/,'bread'],
+[/τσιπουρα|φαγκρι|snapper|sea ?bream|λαβρακ|seabass|sea bass/,'fishf'],
+[/αντζουγ|anchov|σαρδελ/,'anch'],[/γαμπαρ|crevette/,'prawn'],[/\bthon\b/,'tuna'],[/σολωμ/,'salm'],[/αχιβαδ/,'shell'],
+[/μοσχολεμον/,'lime'],[/ματζουραν|marjoram/,'basil'],[/μοσχοσιταρ|μοσχοκαρυδ|nutmeg/,'cumin'],[/αλατι κρεατ|meat salt/,'salt'],[/νεροκαρδαμ|καρδαμιν/,'cress'],[/darjeel/,'tea'],[/maple|marple/,'syr'],[/κουλουρακ/,'bisc'],[/αμπελοφυλλ/,'leafs'],[/γογγυλ/,'radish'],[/γλυκομπιζελ/,'beans'],[/chestnut(?!.*mush)|καστανο(?!σ)/,'nut'],[/red fruits|κοκκινα φρουτα/,'berr'],[/katakuri/,'flour'],[/(^|\s)αζι\s/,'aji'],[/γκαναζ/,'cremeux'],
+[/φρεσκ\S* κρεμμυδι|κρεμμυδι[α]? φρεσκ|fresh onion/,'spring'],[/μαυροδαφν/,'wine'],[/poivron|florin/,'bell'],[/kombucha/,'tea'],[/κολοκασ/,'radish'],
+[/αχλαδ|\bpoires?\b|\bpears?\b/,'pear'],[/poireau|\bπρασ[οα]\b|cebette/,'spring'],[/δεντρολ|δενδρολ|rosemar/,'rosem'],
+[/μπισκοτ|biscuit|digestive|cookies|πτι μπερ|petit beurre/,'bisc'],[/(self raising|all purpose|corn) flower/,'flour'],[/ανθ(οσ|ο) (μαυρου )?αλατιου|fleur de sel/,'salt'],
+[/^(?!.*(ζωμο|stock|jus|powder|σκον|gyros|κιμα|patty)).*(κοτοπουλ|chicken|φτερουγ)/,'chick'],
+[/σελινοριζ|celeriac/,'radish'],[/citron vert|lime jus|limes?\b.*jus/,'lime'],[/citron|lemon jus/,'lemon'],[/jus yuzu/,'yuzu'],[/lemon ?gras/,'lgrass'],
+[/μαραθοριζ|φιν?οκιο|φοινοκ|fenouil/,'celery'],[/ανιθ/,'dill'],[/κανελλ/,'cinn'],[/καππαρ|capp?er/,'capers'],[/αιχν/,'icing'],[/καρυδοψιχ|pine seed/,'nut'],
+[/εσαλωτ|σαλοτσ/,'shallot'],[/κρανμπερ|μπλουμπερ/,'berr'],[/πασιον/,'passion'],[/avocat/,'avo'],[/french fries|^\W*fries/,'potato'],
+[/paccheri|πακερι|pappardel|tagliolin|capellet|calamarata|καλαμαρατ|fregola|φρεγκολ/,'pasta'],[/star anice/,'anis'],[/\bgrue\b/,'cocoa'],[/broc+olini/,'brocc'],[/tachini|thaini/,'tahini'],
+[/σεληρ|σελερυ|celeri\b/,'celery'],[/\bfigs?\b|συκο|σταφιδ|^(?!.*(huile|oil|pepin)).*raisin/,'tama'],[/ασυρτικ/,'wine'],[/terragon/,'basil'],[/λευκινα/,'white'],
+[/pepper ?corns?/,'pepper'],[/cornichon|pickled (baby )?(cucumber|courgette)|cucumber/,'cucum'],[/χουμουσ|hummus/,'bean'],[/buttermilk/,'milk'],
+[/ηλιοσπορ|κολοκυθοσπορ|παπαρουνοσπ|λιναροσπ|pepitas|sunflower seed/,'sesame'],[/(φιλετα?|ξυσματα?|fillets?) εσπεριδ|kumquat|κουμ ?κουατ/,'orange'],
+[/(seeds?|grains?|σποροι|κοκκ\S*).*(coriander|κολι?αν[δτ]ρ)|(coriander|κολι?αν[δτ]ρ)\S* (seeds?|σπορ|κοκκ)/,'cors'],[/liquid glucose/,'syr'],[/vanilla (liquid|gm)/,'vanil']
+];
+const KEYS={};for(const r of ING)KEYS[r[0]]=r[2];
+const plain=y=>y.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
 const UNIT=/¦(γρ?|gr?|grm?s?|grams?|kg|kilo|κιλ[οα]|ml|lt?r?|cl|τεμ|τμχ|pcs?|qs|pm|κσ|κγ|κ|σ)¦/g;
 function ing(line){
-  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' '),a=x.replace(/\[[^\]]*\]/g,' '),T=[];
-  const m=/^.*(?::\s|\s[—–]\s)(.*)$/.exec(a);if(m)T.push(m[1]);T.push(a,x);
-  for(const y of T){const z=words(y).replace(UNIT,'').replace(/¦(μια|\d+)¦ ¦φετα¦/g,'');for(const [k,re,fn] of ING)if(re.test(z))return{k,y,s:svg(fn(z))}}
+  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' ').replace(/cooking liquids?/gi,' ').replace(/(^|\s)μισ[όήοη](?=\s+\S)/g,' ').replace(/(^|[\s—–-])μεγ[άα]λ\S*/gi,'$1 '),a=x.replace(/\[[^\]]*\]/g,' '),b=a.replace(/\((?!\s*(?:puree|πουρ|powder|σκόν|dried|αποξηρ|τηγαν|fried|smoked|καπν|white|λευκ|άσπρ|red\b|κόκκ|κοκκ|black|μαύρ|πράσιν|green|seed|σπόρ|βούβαλ|βουβαλ|buffal))[^)]*\)/gi,' '),T=[];
+  for(const v of [b,a]){const m=/^.*(?::\s|\s[—–]\s)(.*)$/.exec(v);if(m)T.push(m[1])}T.push(b,a,x);
+  if((b.match(/,\s|\+|;/g)||[]).length>3)return{k:'',y:'',s:svg(box)}; /* a whole recipe on one line: no single picture is right */
+  for(const y of T){if(!/[a-zα-ωά-ώ]{2}/i.test(y))continue;
+    const z=words(y).replace(UNIT,'').replace(/¦(μια|\d+)¦ ¦φετα¦/g,''),n=plain(y);
+    for(const [re,k] of FIX)if(KEYS[k]&&re.test(n))return{k,y,s:svg(KEYS[k](z))};
+    for(const [k,re,fn] of ING)if(re.test(z))return{k,y,s:svg(fn(z))}}
   return{k:'',y:'',s:svg(box)};
 }
 
