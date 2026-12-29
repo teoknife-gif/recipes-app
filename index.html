@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.4">
+<meta name="app-version" content="2026-12-28.5">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -794,12 +794,17 @@ async function recipePics(z,x){
     const I=await Promise.all(T.map(q=>svgImg(q.p,340).catch(()=>null)));
     for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({i:I[a+i],l:wrap(q.n||'',w,f),m:q.s?wrap(q.s,w,f2):[]})),h=w*.86+14+Math.max(...R.map(q=>q.l.length*32+q.m.length*30))+24;
       B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g);c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y,w,w*.86,26):c.rect(X,y,w,w*.86);c.fill();if(q.i){const k=Math.min(w*.84/q.i.width,w*.76/q.i.height);c.drawImage(q.i,X+(w-q.i.width*k)/2,y+(w*.86-q.i.height*k)/2,q.i.width*k,q.i.height*k)}c.textBaseline='top';c.fillStyle=ink;c.font=f;q.l.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+j*32));c.font=f2;c.fillStyle='#5c4f43';q.m.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+q.l.length*32+j*30))})})}};
+  /* ingredients: a small drawing with the words beside it, two to a line */
+  const rowsOf=async(T,fill)=>{const n=2,g=36,w=(W-2*M-g)/n,q0=78,tx=q0+18,size=32,lh=40,f=font(size,1),I=await Promise.all(T.map(q=>svgImg(q.p,240).catch(()=>null)));
+    for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({i:I[a+i],l:wrap(q.n||'',w-tx,f)})),h=Math.max(q0,...R.map(q=>q.l.length*lh))+22;
+      B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g),H=h-22;c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y+(H-q0)/2,q0,q0,18):c.rect(X,y+(H-q0)/2,q0,q0);c.fill();if(q.i){const k=Math.min(q0*.84/q.i.width,q0*.8/q.i.height);c.drawImage(q.i,X+(q0-q.i.width*k)/2,y+(H-q.i.height*k)/2,q.i.width*k,q.i.height*k)}
+        c.fillStyle=ink;c.font=f;c.textBaseline='top';const o=y+(H-q.l.length*lh)/2+(lh-size)/2;q.l.forEach((l,j)=>c.fillText(l,X+tx,o+j*lh));c.fillStyle='#e8dccb';c.fillRect(X,y+h-12,w,2)})})}};
   const hue0=s?Z.hx(s.bg,HUE[ci(z)]):HUE[ci(z)],A=v=>Array.isArray(v)?v:[];
   text(x.recipe_name||z.recipe_name||'—',62,{b:1,lead:1.18,after:8});
   text([cn(ci(z)),z.yield_or_portions&&t('yield')+': '+z.yield_or_portions].filter(Boolean).join(' · '),30,{col:'#5c4f43',after:26});
   for(const p of pics(z))try{const u=URL.createObjectURL(await(await fetch(purl(p))).blob()),i=await loadImg(u);pic(i,Math.min(900,(W-2*M)*i.height/i.width),'#f5ebdd')}catch(e){console.error(e)}
   if(s)try{pic(await svgImg(s.kind==='dish'?Z.plan(s,1,''):Z.mini({free:1,plate:{d:23},d:s.hero},''),900),820,hue0)}catch(e){console.error(e)}
-  head(t('ing'));let run=[];const flush=async()=>{if(run.length)await tiles(run,hue0);run=[]};
+  head(t('ing'));let run=[];const flush=async()=>{if(run.length)await rowsOf(run,hue0);run=[]};
   for(let i=0;i<z.ingredients.length;i++){const raw=z.ingredients[i].trim(),c=String(x.ingredients?.[i]??raw).trim();if(!raw)continue;if(HEAD.exec(raw)){await flush();text((HEAD.exec(c)||[,c])[1],32,{b:1,after:12,keep:1});continue}run.push({p:Z?Z.ing(raw).s:'',n:c})}await flush();
   const T=toolsOf(z);if(T.length){head(t('shTools'));await tiles(T,'#ffffff')}
   if(s?.kind==='dish')try{const i=await svgImg(Z.side(s,''),900);head(t('shSide'));pic(i,Math.min(520,(W-2*M)*i.height/i.width),'#ffffff')}catch(e){console.error(e)}
