@@ -266,6 +266,7 @@ const rx=re=>new RegExp(re.source.replace(/ \?/g,'(?:¦ ¦)?').replace(/ (?!¦)/
 for(const r of ING)r[1]=rx(r[1]);
 /* names that the general list below would mistake for something else: checked first, on plain lower-case text */
 const FIX=[
+  [/(?:\bred|κοκκιν\S*) (?:jalap|χαλαπ)/,'chil'],
 [/μοτ[σζ]αρ|mozz|fior di latte|bocconc|μποκοντσιν|burrat|μπουρατ|stracciatel|στρατσιατ/,'burr'],
 [/^(?!.*(κρεμα|cream|ζωμο|σαλτσ|sauce|αφροσ|λαδι|πουρε|πατατ|ραβιολ|μπιφτεκ|μαντολατ|νιοκ|frites|σαλατ|mac &|ριζοτ)).*(πεκορ|pecor|parmes|παρμεζ|grana pad|γραβιερ|cheddar|τσενταρ|manchego|\bcomte|gruyer|gouda|γκουντ|fontin|raclett|ricott|ρικοτ|μανουρ|manour|ανθοτυρ|κεφαλοτυρ|scam?orz|scarmorz|χαλλ?ουμ|hallo?um|μυζηθρ|κασερ|τηλεμε|τσαλαφουτ|blue cheese|μπλε τυρι)/,'cheese'],
 [/^(?!.*(γαριδ|shrimp|prawn|garlic|ginger|onion|jambon)).*(κιμα.*μοσχ|μοσχ.*κιμα|minced|κιμασ)/,'mince'],
