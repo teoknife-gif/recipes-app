@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.5">
+<meta name="app-version" content="2026-12-28.6">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -132,6 +132,7 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 #views{display:flex;gap:2px;background:var(--soft);border-radius:999px;padding:3px;margin-inline-start:auto}#views button{width:46px;height:40px;border:0;border-radius:999px;background:none;display:grid;place-items:center;color:var(--dim)}#views svg{width:22px;height:22px}#views button[aria-pressed=true]{background:var(--ac);color:var(--onl)}
 #grid[data-v=l]{grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}#grid[data-v=l] .txt{padding:14px 17px 17px}#grid[data-v=l] .txt b{font-size:1.25rem}#grid[data-v=l] .txt span{font-size:.95rem}
 #grid[data-v=s]{grid-template-columns:repeat(auto-fill,minmax(min(100%,23rem),1fr));gap:8px}#grid[data-v=s] button{flex-direction:row;align-items:center;border-radius:16px;min-height:68px}#grid[data-v=s] .art{width:68px;height:68px;aspect-ratio:auto;flex:none;align-self:stretch;height:auto;min-height:68px}#grid[data-v=s] .art svg{width:64%}#grid[data-v=s] .art .pl svg{width:auto}#grid[data-v=s] .txt{flex:1;padding:8px 13px}#grid[data-v=s] .txt b{-webkit-line-clamp:2}#grid[data-v=s] .txt span{margin-top:2px}
+.phs{position:relative;overflow:hidden}.phi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#fff}.phi.w{object-fit:contain;padding:5px}
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}#lbar{display:flex;flex-wrap:wrap;gap:8px}
 #none{text-align:center;padding:56px 16px;color:var(--dim)}#none b{display:block;font-size:1.3rem;color:var(--ink)}
 main{padding-bottom:120px}
@@ -291,7 +292,8 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 <div id="toast" role="status" popover="manual"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
-<script src="sheets.js?v=1"></script>
+<script src="sheets.js?v=2"></script>
+<script src="photos.js?v=1"></script>
 <script>
 {
 /* public address and publishable key of the database; what each person may do is enforced there */
@@ -436,7 +438,8 @@ fr:{inbox:"Messages et nouveautés",tabMsg:"Messages",tabNews:"Nouveautés",aler
 sr:{inbox:"Poruke i novosti",tabMsg:"Poruke",tabNews:"Novo",alerts:"Obaveštenja",openAlerts:"Otvori obaveštenja",team1:"Ceo tim",teamNone1:"Napiši nešto svima",newMsg:"Nova poruka",toWho:"Kome?",write:"Napiši poruku",backTo:"Nazad",you:"Ti",seen1:"Pročitano",delMsg:"Obriši",delMsg2:"Sigurno?",mute:"Utišaj",unmute:"Utišano",noMsgs:"Još nema poruka.",newsNone:"Još nema novih recepata.",newsBy:"{n}",paT:"Želiš li obaveštenja na telefonu?",paHow:"Za poruke tima i, ako želiš, za svaki novi recept.",paYes:"Da, pokaži mi",paNo:"Ne sada",pOn:"Obaveštenja su uključena na ovom uređaju.",pOff:"Obaveštenja su isključena na ovom uređaju.",pEnable:"Uključi obaveštenja",pDisable:"Isključi na ovom uređaju",pTest:"Pošalji mi probu",pTested:"Proba je poslata",pTestBad:"Proba nije poslata. Isključi pa uključi obaveštenja.",pIos:"Na iPhone-u obaveštenja rade samo sa početnog ekrana. Otvori ovu stranicu u Safariju, izaberi Podeli, pa Dodaj na početni ekran. Otvori aplikaciju preko nove ikone i vrati se ovde. Ako postoji stara ikona, prvo je ukloni.",pDenied:"Telefon ili pregledač blokira obaveštenja. Dozvoli ih u podešavanjima uređaja, pa se vrati ovde.",pNo:"Ovaj pregledač ne podržava obaveštenja.",pBad:"Nisu uključena. Pokušaj ponovo.",pWhat:"Za šta?",pTeam:"Timske poruke",pDm:"Privatne poruke",pRec:"Novi recepti",pRec2:"Kada neko doda recept",pPre:"Prijava članova",pPre2:"Kada se neko prijavi, samo za administratore"},
 ja:{inbox:"メッセージと新着",tabMsg:"メッセージ",tabNews:"新着",alerts:"通知",openAlerts:"通知を開く",team1:"チーム全員",teamNone1:"全員にメッセージを書く",newMsg:"新しいメッセージ",toWho:"送信先",write:"メッセージを書く",backTo:"戻る",you:"自分",seen1:"既読",delMsg:"削除",delMsg2:"削除しますか？",mute:"ミュート",unmute:"ミュート中",noMsgs:"メッセージはまだありません。",newsNone:"新しいレシピはまだありません。",newsBy:"追加：{n}",paT:"通知を受け取りますか？",paHow:"チームからのメッセージと、希望すれば新しいレシピもお知らせします。",paYes:"設定する",paNo:"今はしない",pOn:"この端末の通知はオンです。",pOff:"この端末の通知はオフです。",pEnable:"通知をオンにする",pDisable:"この端末でオフにする",pTest:"テストを送る",pTested:"テストを送信しました",pTestBad:"テストを送信できませんでした。通知を一度オフにして、もう一度オンにしてください。",pIos:"iPhoneでは、ホーム画面から開いたときだけ通知が使えます。Safariでこのページを開き、共有から「ホーム画面に追加」を選び、新しいアイコンから開いてここに戻ってください。古いアイコンがある場合は先に削除してください。",pDenied:"端末またはブラウザが通知をブロックしています。端末の設定で許可してから、ここに戻ってください。",pNo:"このブラウザは通知に対応していません。",pBad:"オンにできませんでした。もう一度お試しください。",pWhat:"通知の種類",pTeam:"チームのメッセージ",pDm:"個人メッセージ",pRec:"新しいレシピ",pRec2:"誰かがレシピを追加したとき",pPre:"メンバーのログイン",pPre2:"ログイン時（管理者のみ）"}};
 const SHR={"el": {"vSize": "Μέγεθος προβολής", "v_l": "Μεγάλα εικονίδια", "v_m": "Μεσαία εικονίδια", "v_s": "Λίστα", "bMsg": "Μήνυμα", "bShare": "Στείλε συνταγή", "whichRec": "Ποια συνταγή;", "openRec": "Άνοιγμα συνταγής", "noRec": "Δεν υπάρχει ή δεν έχεις πρόσβαση", "shAll": "Υλικά, εκτέλεση, εργαλεία, στήσιμο, σημειώσεις", "shNote": "Γράψε κάτι μαζί (προαιρετικό)", "shIn": "Μέσα στην εφαρμογή", "shOut": "Έξω από την εφαρμογή", "shOutHow": "Διάλεξε γραπτό μήνυμα, που πιάνει λίγο χώρο, ή εικόνες με όλα τα υλικά και τα εργαλεία ζωγραφισμένα. Μετά διαλέγεις Viber, WhatsApp, email ή ό,τι άλλο έχεις.", "shPrep": "Ετοιμάζεται…", "shText": "Στείλε ως γραπτό μήνυμα", "shPics": "Στείλε ως εικόνες", "shSave": "Αποθήκευση εικόνων", "shCopy": "Αντιγραφή κειμένου", "copied2": "Αντιγράφηκε", "sent4": "Στάλθηκε"}, "en": {"vSize": "View size", "v_l": "Large icons", "v_m": "Medium icons", "v_s": "List", "bMsg": "Message", "bShare": "Send recipe", "whichRec": "Which recipe?", "openRec": "Open recipe", "noRec": "Deleted, or you have no access", "shAll": "Ingredients, method, tools, plating, notes", "shNote": "Add a few words (optional)", "shIn": "Inside the app", "shOut": "Outside the app", "shOutHow": "Choose a text message, which takes little space, or pictures with every ingredient and tool drawn. Then pick WhatsApp, Viber, email or any other app.", "shPrep": "Getting it ready…", "shText": "Send as a text message", "shPics": "Send as pictures", "shSave": "Save pictures", "shCopy": "Copy text", "copied2": "Copied", "sent4": "Sent"}, "fr": {"vSize": "Taille d'affichage", "v_l": "Grandes icônes", "v_m": "Icônes moyennes", "v_s": "Liste", "bMsg": "Message", "bShare": "Envoyer une recette", "whichRec": "Quelle recette ?", "openRec": "Ouvrir la recette", "noRec": "Supprimée, ou accès refusé", "shAll": "Ingrédients, préparation, outils, dressage, notes", "shNote": "Ajouter un mot (facultatif)", "shIn": "Dans l'application", "shOut": "Hors de l'application", "shOutHow": "Choisissez un message texte, qui prend peu de place, ou des images avec chaque ingrédient et outil dessiné. Choisissez ensuite WhatsApp, Viber, l'e-mail ou une autre application.", "shPrep": "Préparation…", "shText": "Envoyer en texte", "shPics": "Envoyer en images", "shSave": "Enregistrer les images", "shCopy": "Copier le texte", "copied2": "Copié", "sent4": "Envoyé"}, "sr": {"vSize": "Veličina prikaza", "v_l": "Velike ikone", "v_m": "Srednje ikone", "v_s": "Lista", "bMsg": "Poruka", "bShare": "Pošalji recept", "whichRec": "Koji recept?", "openRec": "Otvori recept", "noRec": "Obrisan je ili nemaš pristup", "shAll": "Sastojci, priprema, alat, serviranje, beleške", "shNote": "Dodaj nešto (nije obavezno)", "shIn": "U aplikaciji", "shOut": "Van aplikacije", "shOutHow": "Izaberi tekstualnu poruku, koja zauzima malo mesta, ili slike sa nacrtanim svim sastojcima i alatom. Zatim biraš Viber, WhatsApp, email ili drugu aplikaciju.", "shPrep": "Priprema se…", "shText": "Pošalji kao tekst", "shPics": "Pošalji kao slike", "shSave": "Sačuvaj slike", "shCopy": "Kopiraj tekst", "copied2": "Kopirano", "sent4": "Poslato"}, "ja": {"vSize": "表示サイズ", "v_l": "大きいアイコン", "v_m": "中くらいのアイコン", "v_s": "リスト", "bMsg": "メッセージ", "bShare": "レシピを送る", "whichRec": "どのレシピ？", "openRec": "レシピを開く", "noRec": "削除されたか、閲覧できません", "shAll": "材料、作り方、道具、盛り付け、メモ", "shNote": "ひとこと添える（任意）", "shIn": "アプリ内で送る", "shOut": "アプリの外へ送る", "shOutHow": "場所を取らない文章か、材料と道具をすべて絵で入れた画像を選べます。そのあと LINE、WhatsApp、メールなどを選びます。", "shPrep": "準備中…", "shText": "文章で送る", "shPics": "画像で送る", "shSave": "画像を保存", "shCopy": "文章をコピー", "copied2": "コピーしました", "sent4": "送信しました"}};
-for(const k in MSG)Object.assign(T[k],MSG[k],SHR[k]);
+const PHT={"el": {"phT": "Φωτογραφίες υλικών", "phHow": "Οι φωτογραφίες είναι από το Wikimedia Commons, με ελεύθερες άδειες. Δείχνουν το υλικό γενικά, όχι το προϊόν που χρησιμοποιείτε."}, "en": {"phT": "Ingredient photos", "phHow": "The photos come from Wikimedia Commons, under free licences. They show the ingredient in general, not the product you use."}, "fr": {"phT": "Photos des ingrédients", "phHow": "Les photos viennent de Wikimedia Commons, sous licences libres. Elles montrent l'ingrédient en général, pas le produit que vous utilisez."}, "sr": {"phT": "Fotografije sastojaka", "phHow": "Fotografije su sa Wikimedia Commons, pod slobodnim licencama. Prikazuju sastojak uopšteno, ne proizvod koji koristite."}, "ja": {"phT": "材料の写真", "phHow": "写真は Wikimedia Commons の自由ライセンスのものです。材料の一般的な例で、実際に使う商品ではありません。"}};
+for(const k in MSG)Object.assign(T[k],MSG[k],SHR[k],PHT[k]);
 /* the new-icon note: once, on phones, and only for people who were already using the app */
 const mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return'1'}};
 if(!mem('recipes-icon')){let old=false;try{old=Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))}catch{}if(old&&matchMedia('(pointer:coarse)').matches)$('newicon').hidden=false;else mem('recipes-icon','2')}
@@ -781,9 +784,10 @@ function recipeParts(z,x){
 const recipeText=(z,x)=>[x.recipe_name||z.recipe_name,[cn(ci(z)),z.yield_or_portions&&t('yield')+': '+z.yield_or_portions].filter(Boolean).join(' · '),...recipeParts(z,x).map(([h,l])=>'\n'+h.toLocaleUpperCase('el')+'\n'+l.join('\n').trim())].join('\n');
 /* the same as pictures, 1080 wide, with the photo, the plate and every ingredient and tool drawn */
 const loadImg=u=>new Promise((y,n)=>{const i=new Image();i.onload=()=>y(i);i.onerror=n;i.src=u});
+const phImg=u=>new Promise((y,n)=>{const i=new Image();i.crossOrigin='anonymous';const k=setTimeout(n,7000);i.onload=()=>{clearTimeout(k);y(i)};i.onerror=()=>{clearTimeout(k);n()};i.src=u});
 async function svgImg(h,w=480){const e=new DOMParser().parseFromString(h,'text/html').querySelector('svg');if(!e)throw Error('no drawing');const v=(e.getAttribute('viewBox')||'0 0 100 100').split(/[\s,]+/).map(Number);e.setAttribute('xmlns','http://www.w3.org/2000/svg');e.setAttribute('width',w);e.setAttribute('height',w*v[3]/v[2]);return loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(e)))}
 async function recipePics(z,x){
-  const W=1080,M=64,MAX=1920,FT=`"${FONTS[S.font][0]}","M PLUS Rounded 1c",system-ui,sans-serif`,ink='#1b1216',bg='#fffaf3',c0=document.createElement('canvas').getContext('2d'),s=sheetOf(z),B=[];
+  const W=1080,M=64,MAX=1920,FT=`"${FONTS[S.font][0]}","M PLUS Rounded 1c",system-ui,sans-serif`,ink='#1b1216',bg='#fffaf3',c0=document.createElement('canvas').getContext('2d'),s=sheetOf(z),B=[],used=new Set();
   await Promise.race([document.fonts.ready,new Promise(q=>setTimeout(q,2500))]);
   const font=(z,b)=>`${b?800:500} ${z}px ${FT}`;
   const wrap=(txt,w,f)=>{c0.font=f;const o=[];for(const para of String(txt).replace(/\r/g,'').split('\n')){let l='';for(let q of para.split(/(?<=\s)/)){while(c0.measureText(q.trimEnd()).width>w){let n=q.length;while(n>1&&c0.measureText(l+q.slice(0,n)).width>w)n--;o.push(l+q.slice(0,n));q=q.slice(n);l=''}if(l&&c0.measureText((l+q).trimEnd()).width>w){o.push(l);l=''}l+=q}o.push(l)}return o};
@@ -795,9 +799,9 @@ async function recipePics(z,x){
     for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({i:I[a+i],l:wrap(q.n||'',w,f),m:q.s?wrap(q.s,w,f2):[]})),h=w*.86+14+Math.max(...R.map(q=>q.l.length*32+q.m.length*30))+24;
       B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g);c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y,w,w*.86,26):c.rect(X,y,w,w*.86);c.fill();if(q.i){const k=Math.min(w*.84/q.i.width,w*.76/q.i.height);c.drawImage(q.i,X+(w-q.i.width*k)/2,y+(w*.86-q.i.height*k)/2,q.i.width*k,q.i.height*k)}c.textBaseline='top';c.fillStyle=ink;c.font=f;q.l.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+j*32));c.font=f2;c.fillStyle='#5c4f43';q.m.forEach((l,j)=>c.fillText(l,X,y+w*.86+14+q.l.length*32+j*30))})})}};
   /* ingredients: a small drawing with the words beside it, two to a line */
-  const rowsOf=async(T,fill)=>{const n=2,g=36,w=(W-2*M-g)/n,q0=78,tx=q0+18,size=32,lh=40,f=font(size,1),I=await Promise.all(T.map(q=>svgImg(q.p,240).catch(()=>null)));
-    for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({i:I[a+i],l:wrap(q.n||'',w-tx,f)})),h=Math.max(q0,...R.map(q=>q.l.length*lh))+22;
-      B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g),H=h-22;c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y+(H-q0)/2,q0,q0,18):c.rect(X,y+(H-q0)/2,q0,q0);c.fill();if(q.i){const k=Math.min(q0*.84/q.i.width,q0*.8/q.i.height);c.drawImage(q.i,X+(q0-q.i.width*k)/2,y+(H-q.i.height*k)/2,q.i.width*k,q.i.height*k)}
+  const rowsOf=async(T,fill)=>{const n=2,g=36,w=(W-2*M-g)/n,q0=78,tx=q0+18,size=32,lh=40,f=font(size,1),I=await Promise.all(T.map(async q=>{if(q.ph)try{const i=await phImg(Photos.url(q.ph));used.add(q.ph);return{i,ph:q.ph}}catch{}return{i:await svgImg(q.p,240).catch(()=>null)}}));
+    for(let a=0;a<T.length;a+=n){const R=T.slice(a,a+n).map((q,i)=>({...I[a+i],l:wrap(q.n||'',w-tx,f)})),h=Math.max(q0,...R.map(q=>q.l.length*lh))+22;
+      B.push({h,d:(c,y)=>R.forEach((q,i)=>{const X=M+i*(w+g),H=h-22;c.fillStyle=fill;c.beginPath();c.roundRect?c.roundRect(X,y+(H-q0)/2,q0,q0,18):c.rect(X,y+(H-q0)/2,q0,q0);c.fill();if(q.ph){const m=Math.min(q.i.width,q.i.height),Y=y+(H-q0)/2;c.save();c.clip();c.fillStyle='#fff';c.fillRect(X,Y,q0,q0);if(Photos.whole(q.ph)){const k=q0*.92/Math.max(q.i.width,q.i.height);c.drawImage(q.i,X+(q0-q.i.width*k)/2,Y+(q0-q.i.height*k)/2,q.i.width*k,q.i.height*k)}else c.drawImage(q.i,(q.i.width-m)/2,(q.i.height-m)/2,m,m,X,y+(H-q0)/2,q0,q0);c.restore()}else if(q.i){const k=Math.min(q0*.84/q.i.width,q0*.8/q.i.height);c.drawImage(q.i,X+(q0-q.i.width*k)/2,y+(H-q.i.height*k)/2,q.i.width*k,q.i.height*k)}
         c.fillStyle=ink;c.font=f;c.textBaseline='top';const o=y+(H-q.l.length*lh)/2+(lh-size)/2;q.l.forEach((l,j)=>c.fillText(l,X+tx,o+j*lh));c.fillStyle='#e8dccb';c.fillRect(X,y+h-12,w,2)})})}};
   const hue0=s?Z.hx(s.bg,HUE[ci(z)]):HUE[ci(z)],A=v=>Array.isArray(v)?v:[];
   text(x.recipe_name||z.recipe_name||'—',62,{b:1,lead:1.18,after:8});
@@ -805,12 +809,13 @@ async function recipePics(z,x){
   for(const p of pics(z))try{const u=URL.createObjectURL(await(await fetch(purl(p))).blob()),i=await loadImg(u);pic(i,Math.min(900,(W-2*M)*i.height/i.width),'#f5ebdd')}catch(e){console.error(e)}
   if(s)try{pic(await svgImg(s.kind==='dish'?Z.plan(s,1,''):Z.mini({free:1,plate:{d:23},d:s.hero},''),900),820,hue0)}catch(e){console.error(e)}
   head(t('ing'));let run=[];const flush=async()=>{if(run.length)await rowsOf(run,hue0);run=[]};
-  for(let i=0;i<z.ingredients.length;i++){const raw=z.ingredients[i].trim(),c=String(x.ingredients?.[i]??raw).trim();if(!raw)continue;if(HEAD.exec(raw)){await flush();text((HEAD.exec(c)||[,c])[1],32,{b:1,after:12,keep:1});continue}run.push({p:Z?Z.ing(raw).s:'',n:c})}await flush();
+  for(let i=0;i<z.ingredients.length;i++){const raw=z.ingredients[i].trim(),c=String(x.ingredients?.[i]??raw).trim();if(!raw)continue;if(HEAD.exec(raw)){await flush();text((HEAD.exec(c)||[,c])[1],32,{b:1,after:12,keep:1});continue}{const g=Z?phOf(raw):{s:''};run.push({p:g.s,n:c,ph:g.n})}}await flush();
   const T=toolsOf(z);if(T.length){head(t('shTools'));await tiles(T,'#ffffff')}
   if(s?.kind==='dish')try{const i=await svgImg(Z.side(s,''),900);head(t('shSide'));pic(i,Math.min(520,(W-2*M)*i.height/i.width),'#ffffff')}catch(e){console.error(e)}
   if(s&&s.kind!=='dish'){if(A(s.test?.a).length){head(s.test.t||t('shId'));await tiles(s.test.a.map(q=>({p:Z.test(q[0],q[1],''),n:q[2],s:q[3]})),'#ffffff')}if(A(s.uses).length){head(t('shUse'));await tiles(s.uses.map(q=>({p:Z.mini(q,''),n:q.n,s:q.t})),hue0)}}
   const skip=[t('ing'),t('shTools'),s&&s.kind!=='dish'?t('shUse'):'',s&&s.kind!=='dish'?s.test?.t:''];
   recipeParts(z,x).filter(([h])=>!skip.includes(h)).forEach(([h,l])=>{head(h);l.forEach(q=>text(q,31,{after:7}))});
+  if(used.size){const L=await credits([...used]);B.push({h:20,d(){}});text(t('phT')+': Wikimedia Commons. '+L.map(c=>c.n.replace(/\.\w+$/,'')+(c.by||c.lic?' ('+[c.by,c.lic].filter(Boolean).join(', ')+')':'')).join(' · '),17,{col:'#6b5d50',lead:1.3})}
   /* flow the pieces into pages; a heading never stays alone at the foot of one */
   const pages=[[]];let y=0;const room=MAX-2*M-40;
   B.forEach((b,i)=>{let need=b.h;for(let k=i;B[k]?.keep&&B[k+1];k++)need+=B[k+1].h;if(y&&y+need>room&&!(i&&B[i-1].keep&&y+b.h<=room)){pages.push([]);y=0}pages.at(-1).push([b,y]);y+=b.h});
@@ -900,14 +905,31 @@ function sheetIn(r,s){
   lines(W.map(([a,k])=>a[k].replace(/\n/g,' ')),to).then(R=>{W.forEach(([a,k],i)=>a[k]=R[i]);job.v=v;if(openId===r.id&&vtab)drawView()}).catch(e=>{console.error(e);toast(t('trFail'))});
   return s;
 }
+/* a real photograph over the drawing, when we have one of exactly this; if it does not load, the drawing stays */
+const phOf=z=>{const g=Z.ing(z),n=window.Photos&&g.y?Photos.pick(g.k,g.y):'';return{...g,n}};
+const ingPic=z=>{const g=phOf(z);return g.n?`${g.s}<img class="phi${Photos.whole(g.n)?' w':''}" src="${esc(Photos.url(g.n))}" alt="" loading="lazy" decoding="async" crossorigin="anonymous">`:g.s};
+document.addEventListener('error',e=>{const i=e.target;if(!i.classList?.contains('phi'))return;if(i.crossOrigin!==null){i.removeAttribute('crossorigin');i.src=i.src}else i.remove()},true);
+/* who took each photo and under which licence, asked from Commons when needed */
+const CRED={};
+async function credits(names){
+  const need=names.filter(n=>!CRED[n]);
+  for(let i=0;i<need.length;i+=40)try{const r=await fetch('https://commons.wikimedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&titles='+encodeURIComponent(need.slice(i,i+40).map(n=>'File:'+n).join('|')),{signal:AbortSignal.timeout?.(8000)}),j=await r.json();
+    for(const p of j.query?.pages||[]){const m=p.imageinfo?.[0]?.extmetadata;if(m)CRED[p.title.replace(/^File:/,'')]={by:new DOMParser().parseFromString(m.Artist?.value||'','text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,80),lic:m.LicenseShortName?.value||''}}}catch(e){console.error(e)}
+  return names.map(n=>({n,...CRED[n]}));
+}
+const phNames=r=>[...new Set(r.ingredients.map(z=>z.trim()&&!HEAD.exec(z.trim())?phOf(z).n:'').filter(Boolean))];
+function photoBox(r){
+  const N=phNames(r),row=c=>`<li style="padding:7px 0;border-bottom:1px solid var(--line);line-height:1.35;overflow-wrap:anywhere"><a href="${esc(Photos.page(c.n))}" target="_blank" rel="noopener" style="color:inherit;font-weight:700">${esc(c.n.replace(/\.\w+$/,''))}</a>${c.by||c.lic?`<br><small>${esc([c.by,c.lic].filter(Boolean).join(' · '))}</small>`:''}</li>`,draw=L=>`<p class="hint" style="margin:0 0 12px">${esc(t('phHow'))}</p><ul id="phl" style="list-style:none;margin:0;padding:0">${L.map(row).join('')}</ul>`;
+  box(t('phT'),draw(N.map(n=>({n,...CRED[n]}))),()=>{});credits(N).then(L=>{if($('phl'))$('bbody').innerHTML=draw(L)});
+}
 function sheetHTML(r,x,tl){try{return sheetBody(r,x,tl,sheetOf(r))}catch(e){console.error(e);return sheetBody(r,x,tl,null)}}
 function sheetBody(r,x,tl,s0){
   const i=ci(r),s=s0&&sheetIn(r,s0),A=v=>Array.isArray(v)?v:[],tile=(p,a,b)=>`<div><span>${p}</span>${a?`<b>${esc(a)}</b>`:''}${b?`<small>${esc(b)}</small>`:''}</div>`,ol=a=>`<ol class="sq">${A(a).map((z,k)=>`<li><b>${k+1}</b><span>${esc(z)}</span></li>`).join('')}</ol>`,pn=(h,b)=>b?`<section class="pn"><h3>${esc(h)}</h3>${b}</section>`:'';
   let g='',open=false;r.ingredients.forEach((z,k)=>{const raw=z.trim(),hd=HEAD.exec(raw)||(/^[^\d]{3,70}:$/.test(raw)?[,raw.slice(0,-1)]:null),c=x.ingredients?.[k]??z;if(!raw)return;
     if(hd){if(open)g+='</div>';open=false;g+=`<h4>${esc((HEAD.exec(c.trim())||[,c])[1])}</h4>`;return}
-    if(!open){g+='<div class="ob">';open=true}g+=`<div><span>${Z.ing(z).s}</span>${esc(c)}${tl&&norm(c)!==norm(z)?`<small>${esc(z)}</small>`:''}</div>`});if(open)g+='</div>';
+    if(!open){g+='<div class="ob">';open=true}g+=`<div><span class="phs">${ingPic(z)}</span>${esc(c)}${tl&&norm(c)!==norm(z)?`<small>${esc(z)}</small>`:''}</div>`});if(open)g+='</div>';
   const m=(r.method||'').trim(),au=s?[]:Z.tools(m),TL2=s?A(s.tools).map(z=>tile(Z.toolPic(z[0],z[2]),Z.toolName(z[0],S.lang),z[1])):au.map(k=>tile(Z.toolPic(k),Z.toolName(k,S.lang)));
-  const tl2=pn(t('shTools'),TL2.length?`<div class="ob tl">${TL2.join('')}</div>${s?'':`<p class="ft" style="margin-top:14px">${esc(t('shAuto'))}</p>`}`:`<p>${esc(t(m?'shNoT':'shNoM'))}</p>`),ig=pn(t('ing'),g||`<p>${esc(t('noIng'))}</p>`);
+  const tl2=pn(t('shTools'),TL2.length?`<div class="ob tl">${TL2.join('')}</div>${s?'':`<p class="ft" style="margin-top:14px">${esc(t('shAuto'))}</p>`}`:`<p>${esc(t(m?'shNoT':'shNoM'))}</p>`),ig=pn(t('ing'),g?g+(phNames(r).length?`<button type="button" class="btn" data-a="phot" style="margin-top:14px;font-size:.88rem">${esc(t('phT'))}: Wikimedia Commons</button>`:''):`<p>${esc(t('noIng'))}</p>`);
   let b='';
   if(s?.kind==='dish'){
     const N=A(s.layers).slice(0,9);
@@ -970,7 +992,7 @@ async function nameCards(){
 }
 const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id)drawView()});
 const wipe=P=>P.length&&sb.storage.from('recipe-photos').remove(P.flatMap(p=>[p,p.replace('.jpg','_s.jpg')])).catch(()=>{});
-$('view').addEventListener('click',e=>{const a=e.target.closest('.dock [data-a]')?.dataset.a;if(a==='msg')openInbox();if(a==='share'&&find(openId))shareBox(find(openId))});
+$('view').addEventListener('click',e=>{const a=e.target.closest('.dock [data-a]')?.dataset.a;if(e.target.closest('[data-a=phot]')&&find(openId))photoBox(find(openId));if(a==='msg')openInbox();if(a==='share'&&find(openId))shareBox(find(openId))});
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=openId,r=find(id),a=b.dataset.a;if(!r)return;
   if(a==='fav'){const was=favs.has(id);was?favs.delete(id):favs.add(id);drawView();draw();const F=sb.from('favorites');try{await ok(was?F.delete().eq('user_id',uid).eq('recipe_id',id):F.upsert({user_id:uid,recipe_id:id},{onConflict:'user_id,recipe_id',ignoreDuplicates:true}))}catch(x){was?favs.add(id):favs.delete(id);draw();if(openId===id)drawView();toast(err(x))}}

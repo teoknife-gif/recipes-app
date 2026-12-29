@@ -268,8 +268,8 @@ const UNIT=/¦(γρ?|gr?|grm?s?|grams?|kg|kilo|κιλ[οα]|ml|lt?r?|cl|τεμ|�
 function ing(line){
   const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' '),a=x.replace(/\[[^\]]*\]/g,' '),T=[];
   const m=/^.*(?::\s|\s[—–]\s)(.*)$/.exec(a);if(m)T.push(m[1]);T.push(a,x);
-  for(const y of T){const z=words(y).replace(UNIT,'').replace(/¦(μια|\d+)¦ ¦φετα¦/g,'');for(const [k,re,fn] of ING)if(re.test(z))return{k,s:svg(fn(z))}}
-  return{k:'',s:svg(box)};
+  for(const y of T){const z=words(y).replace(UNIT,'').replace(/¦(μια|\d+)¦ ¦φετα¦/g,'');for(const [k,re,fn] of ING)if(re.test(z))return{k,y,s:svg(fn(z))}}
+  return{k:'',y:'',s:svg(box)};
 }
 
 /* ---------- tools ---------- */
