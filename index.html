@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.6">
+<meta name="app-version" content="2026-12-28.7">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -70,6 +70,9 @@ h1,h2,h3,p{margin:0}
 </div></div>
 <div id="app" hidden>
 <style>
+/* the top bar stays put, in one shape, however far you scroll */
+.head{position:sticky;top:0;z-index:4;pointer-events:none}.head header{pointer-events:auto}html{scroll-padding-top:190px}
+@media(max-height:460px){.head{position:static}html{scroll-padding-top:0}}
 header{background:var(--top);color:var(--cream);padding-block:max(16px,env(safe-area-inset-top)) 12px}
 header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:hover{background:#f7ebdc40;opacity:1}
 #add{background:var(--ac);color:var(--onl)}#add:hover{background:var(--ac);opacity:1;filter:brightness(1.08)}
@@ -86,7 +89,7 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 #bell{position:relative;overflow:visible}#bnum{position:absolute;top:-4px;right:-5px;min-width:22px;height:22px;border-radius:999px;background:#d3263f;color:#fff;font-size:13px;font-weight:800;line-height:22px;padding:0 5px;text-align:center}
 @media(max-width:560px){#add span{display:none}#add{width:44px;height:44px;padding:0}.top{gap:8px}.top .logo{width:52px}.top h1{font-size:clamp(1.2rem,6.2vw,1.75rem)}}
 </style>
-<header><div class="wrap">
+<div class="head"><header><div class="wrap">
   <div class="top">
     <img class="logo" src="logo-mark.png?v=2" alt="">
     <h1 data-t="title">Recipes</h1>
@@ -100,7 +103,7 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
     <button class="btn round" id="clear" type="button" data-l="clear" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
 </div></header>
-<svg class="edge" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0-1H1200V6C1000-4 740 2 600 28 460 2 200-4 0 6Z" fill="currentColor"/><path d="M0 6C200-4 460 2 600 28" fill="none" stroke="var(--ac)" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M600 28C740 2 1000-4 1200 6" fill="none" stroke="light-dark(#dcc6aa,#f7ebdc)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg>
+<svg class="edge" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0-1H1200V6C1000-4 740 2 600 28 460 2 200-4 0 6Z" fill="currentColor"/><path d="M0 6C200-4 460 2 600 28" fill="none" stroke="var(--ac)" stroke-width="4" vector-effect="non-scaling-stroke"/><path d="M600 28C740 2 1000-4 1200 6" fill="none" stroke="light-dark(#dcc6aa,#f7ebdc)" stroke-width="4" vector-effect="non-scaling-stroke"/></svg></div>
 
 <style>
 #cats{display:flex;gap:8px;overflow-x:auto;padding-block:16px 10px;scrollbar-width:thin}
@@ -136,6 +139,10 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}#lbar{display:flex;flex-wrap:wrap;gap:8px}
 #none{text-align:center;padding:56px 16px;color:var(--dim)}#none b{display:block;font-size:1.3rem;color:var(--ink)}
 main{padding-bottom:120px}
+/* to the very top / the very end: three small arrows at the right edge */
+#jump{position:fixed;z-index:5;right:max(5px,env(safe-area-inset-right));top:56%;translate:0 -50%;display:grid;gap:8px}
+#jump button{width:44px;height:58px;padding:0;border:0;border-radius:16px;display:grid;place-items:center;color:var(--cream);background:color-mix(in srgb,var(--top) 78%,transparent);box-shadow:0 0 0 1px #f7ebdc38;opacity:.86;transition:opacity .2s}#jump button:hover,#jump button:focus-visible,#jump button:active{opacity:1;background:var(--top)}#jump svg{width:24px;height:34px;color:var(--ac)}#jump [hidden]{display:grid!important;visibility:hidden}
+#jump path:nth-child(2){opacity:.7}#jump path:nth-child(3){opacity:.42}
 .dock{position:fixed;z-index:5;inset:auto auto max(14px,env(safe-area-inset-bottom)) 50%;translate:-50% 0;display:flex;gap:6px;background:var(--top);color:var(--cream);border-radius:999px;padding:6px;box-shadow:0 6px 24px #0005,0 0 0 1px #f7ebdc33;width:max-content;max-width:calc(100vw - 24px)}
 .dock button{min-height:48px;border:0;border-radius:999px;background:none;color:inherit;font-weight:700;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.15;font-size:.96rem}.dock svg{width:22px;height:22px;flex:none}.dock .hot{background:var(--ac);color:var(--onl)}.dock :focus-visible{outline-color:var(--ac)}.dock .hot:focus-visible{outline-color:var(--cream)}
 #view .dock{position:sticky;inset:auto 0 max(12px,env(safe-area-inset-bottom)) auto;translate:none;margin:0 auto 12px;width:fit-content}
@@ -153,6 +160,7 @@ main{padding-bottom:120px}
   <div id="none" hidden><b data-t="none"></b><p data-t="noneHint"></p></div>
   <button class="btn" id="more" type="button" data-t="more" hidden></button>
 </main>
+<div id="jump"><button type="button" id="jup" data-l="toTop" hidden><svg viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l7-7 7 7"/><path d="M5 21l7-7 7 7"/><path d="M5 30l7-7 7 7"/></svg></button><button type="button" id="jdown" data-l="toEnd" hidden><svg viewBox="0 0 24 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22l7 7 7-7"/><path d="M5 13l7 7 7-7"/><path d="M5 4l7 7 7-7"/></svg></button></div>
 <nav id="dock" class="dock"><button type="button" id="dmsg"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/></svg><span data-t="bMsg"></span></button><button type="button" class="hot" id="dshare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 7.5 12 3.5l4 4M6 11H5a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7a1 1 0 0 0-1-1h-1"/></svg><span data-t="bShare"></span></button></nav>
 </div>
 
@@ -438,8 +446,9 @@ fr:{inbox:"Messages et nouveautés",tabMsg:"Messages",tabNews:"Nouveautés",aler
 sr:{inbox:"Poruke i novosti",tabMsg:"Poruke",tabNews:"Novo",alerts:"Obaveštenja",openAlerts:"Otvori obaveštenja",team1:"Ceo tim",teamNone1:"Napiši nešto svima",newMsg:"Nova poruka",toWho:"Kome?",write:"Napiši poruku",backTo:"Nazad",you:"Ti",seen1:"Pročitano",delMsg:"Obriši",delMsg2:"Sigurno?",mute:"Utišaj",unmute:"Utišano",noMsgs:"Još nema poruka.",newsNone:"Još nema novih recepata.",newsBy:"{n}",paT:"Želiš li obaveštenja na telefonu?",paHow:"Za poruke tima i, ako želiš, za svaki novi recept.",paYes:"Da, pokaži mi",paNo:"Ne sada",pOn:"Obaveštenja su uključena na ovom uređaju.",pOff:"Obaveštenja su isključena na ovom uređaju.",pEnable:"Uključi obaveštenja",pDisable:"Isključi na ovom uređaju",pTest:"Pošalji mi probu",pTested:"Proba je poslata",pTestBad:"Proba nije poslata. Isključi pa uključi obaveštenja.",pIos:"Na iPhone-u obaveštenja rade samo sa početnog ekrana. Otvori ovu stranicu u Safariju, izaberi Podeli, pa Dodaj na početni ekran. Otvori aplikaciju preko nove ikone i vrati se ovde. Ako postoji stara ikona, prvo je ukloni.",pDenied:"Telefon ili pregledač blokira obaveštenja. Dozvoli ih u podešavanjima uređaja, pa se vrati ovde.",pNo:"Ovaj pregledač ne podržava obaveštenja.",pBad:"Nisu uključena. Pokušaj ponovo.",pWhat:"Za šta?",pTeam:"Timske poruke",pDm:"Privatne poruke",pRec:"Novi recepti",pRec2:"Kada neko doda recept",pPre:"Prijava članova",pPre2:"Kada se neko prijavi, samo za administratore"},
 ja:{inbox:"メッセージと新着",tabMsg:"メッセージ",tabNews:"新着",alerts:"通知",openAlerts:"通知を開く",team1:"チーム全員",teamNone1:"全員にメッセージを書く",newMsg:"新しいメッセージ",toWho:"送信先",write:"メッセージを書く",backTo:"戻る",you:"自分",seen1:"既読",delMsg:"削除",delMsg2:"削除しますか？",mute:"ミュート",unmute:"ミュート中",noMsgs:"メッセージはまだありません。",newsNone:"新しいレシピはまだありません。",newsBy:"追加：{n}",paT:"通知を受け取りますか？",paHow:"チームからのメッセージと、希望すれば新しいレシピもお知らせします。",paYes:"設定する",paNo:"今はしない",pOn:"この端末の通知はオンです。",pOff:"この端末の通知はオフです。",pEnable:"通知をオンにする",pDisable:"この端末でオフにする",pTest:"テストを送る",pTested:"テストを送信しました",pTestBad:"テストを送信できませんでした。通知を一度オフにして、もう一度オンにしてください。",pIos:"iPhoneでは、ホーム画面から開いたときだけ通知が使えます。Safariでこのページを開き、共有から「ホーム画面に追加」を選び、新しいアイコンから開いてここに戻ってください。古いアイコンがある場合は先に削除してください。",pDenied:"端末またはブラウザが通知をブロックしています。端末の設定で許可してから、ここに戻ってください。",pNo:"このブラウザは通知に対応していません。",pBad:"オンにできませんでした。もう一度お試しください。",pWhat:"通知の種類",pTeam:"チームのメッセージ",pDm:"個人メッセージ",pRec:"新しいレシピ",pRec2:"誰かがレシピを追加したとき",pPre:"メンバーのログイン",pPre2:"ログイン時（管理者のみ）"}};
 const SHR={"el": {"vSize": "Μέγεθος προβολής", "v_l": "Μεγάλα εικονίδια", "v_m": "Μεσαία εικονίδια", "v_s": "Λίστα", "bMsg": "Μήνυμα", "bShare": "Στείλε συνταγή", "whichRec": "Ποια συνταγή;", "openRec": "Άνοιγμα συνταγής", "noRec": "Δεν υπάρχει ή δεν έχεις πρόσβαση", "shAll": "Υλικά, εκτέλεση, εργαλεία, στήσιμο, σημειώσεις", "shNote": "Γράψε κάτι μαζί (προαιρετικό)", "shIn": "Μέσα στην εφαρμογή", "shOut": "Έξω από την εφαρμογή", "shOutHow": "Διάλεξε γραπτό μήνυμα, που πιάνει λίγο χώρο, ή εικόνες με όλα τα υλικά και τα εργαλεία ζωγραφισμένα. Μετά διαλέγεις Viber, WhatsApp, email ή ό,τι άλλο έχεις.", "shPrep": "Ετοιμάζεται…", "shText": "Στείλε ως γραπτό μήνυμα", "shPics": "Στείλε ως εικόνες", "shSave": "Αποθήκευση εικόνων", "shCopy": "Αντιγραφή κειμένου", "copied2": "Αντιγράφηκε", "sent4": "Στάλθηκε"}, "en": {"vSize": "View size", "v_l": "Large icons", "v_m": "Medium icons", "v_s": "List", "bMsg": "Message", "bShare": "Send recipe", "whichRec": "Which recipe?", "openRec": "Open recipe", "noRec": "Deleted, or you have no access", "shAll": "Ingredients, method, tools, plating, notes", "shNote": "Add a few words (optional)", "shIn": "Inside the app", "shOut": "Outside the app", "shOutHow": "Choose a text message, which takes little space, or pictures with every ingredient and tool drawn. Then pick WhatsApp, Viber, email or any other app.", "shPrep": "Getting it ready…", "shText": "Send as a text message", "shPics": "Send as pictures", "shSave": "Save pictures", "shCopy": "Copy text", "copied2": "Copied", "sent4": "Sent"}, "fr": {"vSize": "Taille d'affichage", "v_l": "Grandes icônes", "v_m": "Icônes moyennes", "v_s": "Liste", "bMsg": "Message", "bShare": "Envoyer une recette", "whichRec": "Quelle recette ?", "openRec": "Ouvrir la recette", "noRec": "Supprimée, ou accès refusé", "shAll": "Ingrédients, préparation, outils, dressage, notes", "shNote": "Ajouter un mot (facultatif)", "shIn": "Dans l'application", "shOut": "Hors de l'application", "shOutHow": "Choisissez un message texte, qui prend peu de place, ou des images avec chaque ingrédient et outil dessiné. Choisissez ensuite WhatsApp, Viber, l'e-mail ou une autre application.", "shPrep": "Préparation…", "shText": "Envoyer en texte", "shPics": "Envoyer en images", "shSave": "Enregistrer les images", "shCopy": "Copier le texte", "copied2": "Copié", "sent4": "Envoyé"}, "sr": {"vSize": "Veličina prikaza", "v_l": "Velike ikone", "v_m": "Srednje ikone", "v_s": "Lista", "bMsg": "Poruka", "bShare": "Pošalji recept", "whichRec": "Koji recept?", "openRec": "Otvori recept", "noRec": "Obrisan je ili nemaš pristup", "shAll": "Sastojci, priprema, alat, serviranje, beleške", "shNote": "Dodaj nešto (nije obavezno)", "shIn": "U aplikaciji", "shOut": "Van aplikacije", "shOutHow": "Izaberi tekstualnu poruku, koja zauzima malo mesta, ili slike sa nacrtanim svim sastojcima i alatom. Zatim biraš Viber, WhatsApp, email ili drugu aplikaciju.", "shPrep": "Priprema se…", "shText": "Pošalji kao tekst", "shPics": "Pošalji kao slike", "shSave": "Sačuvaj slike", "shCopy": "Kopiraj tekst", "copied2": "Kopirano", "sent4": "Poslato"}, "ja": {"vSize": "表示サイズ", "v_l": "大きいアイコン", "v_m": "中くらいのアイコン", "v_s": "リスト", "bMsg": "メッセージ", "bShare": "レシピを送る", "whichRec": "どのレシピ？", "openRec": "レシピを開く", "noRec": "削除されたか、閲覧できません", "shAll": "材料、作り方、道具、盛り付け、メモ", "shNote": "ひとこと添える（任意）", "shIn": "アプリ内で送る", "shOut": "アプリの外へ送る", "shOutHow": "場所を取らない文章か、材料と道具をすべて絵で入れた画像を選べます。そのあと LINE、WhatsApp、メールなどを選びます。", "shPrep": "準備中…", "shText": "文章で送る", "shPics": "画像で送る", "shSave": "画像を保存", "shCopy": "文章をコピー", "copied2": "コピーしました", "sent4": "送信しました"}};
+const JMP={"el": {"toTop": "Τέρμα πάνω", "toEnd": "Τέρμα κάτω"}, "en": {"toTop": "To the very top", "toEnd": "To the very end"}, "fr": {"toTop": "Tout en haut", "toEnd": "Tout en bas"}, "sr": {"toTop": "Na sam vrh", "toEnd": "Na sam kraj"}, "ja": {"toTop": "一番上へ", "toEnd": "一番下へ"}};
 const PHT={"el": {"phT": "Φωτογραφίες υλικών", "phHow": "Οι φωτογραφίες είναι από το Wikimedia Commons, με ελεύθερες άδειες. Δείχνουν το υλικό γενικά, όχι το προϊόν που χρησιμοποιείτε."}, "en": {"phT": "Ingredient photos", "phHow": "The photos come from Wikimedia Commons, under free licences. They show the ingredient in general, not the product you use."}, "fr": {"phT": "Photos des ingrédients", "phHow": "Les photos viennent de Wikimedia Commons, sous licences libres. Elles montrent l'ingrédient en général, pas le produit que vous utilisez."}, "sr": {"phT": "Fotografije sastojaka", "phHow": "Fotografije su sa Wikimedia Commons, pod slobodnim licencama. Prikazuju sastojak uopšteno, ne proizvod koji koristite."}, "ja": {"phT": "材料の写真", "phHow": "写真は Wikimedia Commons の自由ライセンスのものです。材料の一般的な例で、実際に使う商品ではありません。"}};
-for(const k in MSG)Object.assign(T[k],MSG[k],SHR[k],PHT[k]);
+for(const k in MSG)Object.assign(T[k],MSG[k],SHR[k],PHT[k],JMP[k]);
 /* the new-icon note: once, on phones, and only for people who were already using the app */
 const mem=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return'1'}};
 if(!mem('recipes-icon')){let old=false;try{old=Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))}catch{}if(old&&matchMedia('(pointer:coarse)').matches)$('newicon').hidden=false;else mem('recipes-icon','2')}
@@ -587,7 +596,7 @@ function draw(){
   $('grid').dataset.v=S.view;
   $('count').textContent=t('count').replace('{n}',num(hits.length));
   $('grid').innerHTML=hits.slice(0,shown).map(r=>`<button type="button" data-id="${esc(r.id)}">${art(r)}<span class="txt"><b>${esc(r.recipe_name||'—')}</b><em data-n="${esc(r.id)}">${esc(S.tr&&NT[S.lang]?.[r.id]||'')}</em><span>${esc([cn(ci(r)),src(r)].filter(Boolean).join(' · '))}</span></span></button>`).join('');
-  $('none').hidden=hits.length>0;$('more').hidden=hits.length<=shown;$('clear').hidden=!q;
+  $('none').hidden=hits.length>0;$('more').hidden=hits.length<=shown;$('clear').hidden=!q;jumps();
   clearTimeout(draw.t);if(S.tr)draw.t=setTimeout(nameCards,250);
 }
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
@@ -595,7 +604,13 @@ $('more').onclick=()=>{shown+=48;draw()};
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('more').hidden){shown+=48;draw()}},{rootMargin:'500px'}).observe($('more'));
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;keep();cat=b.dataset.c===''?'':+b.dataset.c;shown=48;draw();$('cats').querySelector('[aria-pressed=true]').focus()};
 $('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}keep();pick=pick===g?'':g;cat='';shown=48;draw()};
-$('search').oninput=e=>{q=e.target.value;shown=48;draw()};
+$('search').oninput=e=>{q=e.target.value;shown=48;draw();if(scrollY)scrollTo({top:0,behavior:'instant'})};
+/* the arrows show only when there is somewhere to go */
+const jumps=()=>{const m=document.documentElement.scrollHeight-innerHeight,long=m>innerHeight*.6||hits.length>shown;$('jup').hidden=!long||scrollY<200;$('jdown').hidden=!long||scrollY>m-120&&hits.length<=shown};
+const glide=y=>scrollTo({top:y,behavior:Math.abs(y-scrollY)<innerHeight*4&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+$('jup').onclick=()=>glide(0);
+$('jdown').onclick=()=>{if(hits.length>shown){shown=hits.length;draw()}glide(document.documentElement.scrollHeight)};
+addEventListener('scroll',jumps,{passive:true});addEventListener('resize',jumps);
 $('clear').onclick=()=>{q=$('search').value='';shown=48;draw();$('search').focus()};
 $('grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openView(b.dataset.id)};
 
