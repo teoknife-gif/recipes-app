@@ -290,7 +290,7 @@ const KEYS={};for(const r of ING)KEYS[r[0]]=r[2];
 const plain=y=>y.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
 const UNIT=/¦(γρ?|gr?|grm?s?|grams?|kg|kilo|κιλ[οα]|ml|lt?r?|cl|τεμ|τμχ|pcs?|qs|pm|κσ|κγ|κ|σ)¦/g;
 function ing(line){
-  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' ').replace(/cooking liquids?/gi,' ').replace(/(^|\s)μισ[όήοη](?=\s+\S)/g,' ').replace(/(^|[\s—–-])μεγ[άα]λ\S*/gi,'$1 '),a=x.replace(/\[[^\]]*\]/g,' '),b=a.replace(/\((?!\s*(?:puree|πουρ|powder|σκόν|dried|αποξηρ|τηγαν|fried|smoked|καπν|white|λευκ|άσπρ|red\b|κόκκ|κοκκ|black|μαύρ|πράσιν|green|seed|σπόρ|βούβαλ|βουβαλ|buffal|κομμ|κονκασ|concass|diced|sliced|chopped|τριμμ|grated|στη[νς]? μ[έε]ση))[^)]*\)/gi,' '),T=[];
+  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*?(?=ψιλοκ|κομμ|[,()]|$)/gi,' ').replace(/cooking liquids?/gi,' ').replace(/(^|\s)μισ[όήοη](?=\s+\S)/g,' ').replace(/(^|[\s—–-])μεγ[άα]λ\S*/gi,'$1 '),a=x.replace(/\[[^\]]*\]/g,' '),b=a.replace(/\((?!\s*(?:puree|πουρ|powder|σκόν|dried|αποξηρ|τηγαν|fried|smoked|καπν|white|λευκ|άσπρ|red\b|κόκκ|κοκκ|black|μαύρ|πράσιν|green|seed|σπόρ|βούβαλ|βουβαλ|buffal|κομμ|κονκασ|concass|ψιλοκ|καθαρισμ|λεπτ|εμινσ|καρ[έε]|μπρινου|ζουλι|κοφτ|fine |microp|diced|sliced|chopped|τριμμ|grated|στη[νς]? μ[έε]ση))[^)]*\)/gi,' '),T=[];
   for(const v of [b,a]){const m=/^.*(?::\s|\s[—–]\s)(.*)$/.exec(v);if(m)T.push(m[1])}T.push(b,a,x);
   if((b.match(/,\s|\+|;/g)||[]).length>3)return{k:'',y:'',s:svg(box)}; /* a whole recipe on one line: no single picture is right */
   for(const y of T){if(!/[a-zα-ωά-ώ]{2}/i.test(y))continue;
