@@ -196,7 +196,7 @@ const ING=[
 ['aub',/aubergin|eggplant|μελιτζ/,()=>egplant],
 ['carrot',/carrot|καροτ/,()=>root('#f58a1f','#c9641a')],
 ['beet',/beet|παντζαρ|τευτλ/,()=>root('#a8204f','#e07aa0')],
-['radish',/radish|ρ[αε]παν|daikon|νταικον|turnip|parsnip|παστιν|celeriac|σελινορ|jerusalem/,(z)=>/daik|νταικ|turn|pars|παστ|celer|σελιν/.test(z)?root('#fff6e6','#d9c9a8'):root('#e84a8b','#ffc1da')],
+['radish',/radish|\bρ[αε]παν|daikon|νταικον|turnip|parsnip|παστιν|celeriac|σελινορ|jerusalem/,(z)=>/daik|νταικ|turn|pars|παστ|celer|σελιν/.test(z)?root('#fff6e6','#d9c9a8'):root('#e84a8b','#ffc1da')],
 ['celery',/celery|σελερι|σελιν|fennel|φινοκ|φοινοκ|fenouil|celeri/,()=>stalks('#9ccc5a','#e6f3c0')],
 ['swpot',/sweet potato|patate douce|γλυκοπατατ|batata|camote|pumpkin|κολοκυθα|butternut|squash/,()=>spud('#e07a3a','#ffc9a0')],
 ['potato',/potato|πατατ|pomme de|yuca|cassav/,()=>spud('#e0b26a','#fff0c9')],
@@ -272,7 +272,7 @@ const FIX=[
 [/^(?!.*(ζωμο|demi|jus|stock|σαλτσ|αλατι)).*(μοσχαρ|μπριζολ|χοιριν|μπιφτεκ|βοδιν|ψαρονεφρ|pull pork)/,'meat'],[/bread pain/,'bread'],
 [/τσιπουρα|φαγκρι|snapper|sea ?bream|λαβρακ|seabass|sea bass/,'fishf'],
 [/αντζουγ|anchov|σαρδελ/,'anch'],[/γαμπαρ|crevette/,'prawn'],[/\bthon\b/,'tuna'],[/σολωμ/,'salm'],[/αχιβαδ/,'shell'],
-[/μοσχολεμον/,'lime'],[/ματζουραν|marjoram/,'basil'],[/μοσχοσιταρ|μοσχοκαρυδ|nutmeg/,'cumin'],[/αλατι κρεατ|meat salt/,'salt'],[/νεροκαρδαμ|καρδαμιν/,'cress'],[/darjeel/,'tea'],[/maple|marple/,'syr'],[/κουλουρακ/,'bisc'],[/αμπελοφυλλ/,'leafs'],[/γογγυλ/,'radish'],[/γλυκομπιζελ/,'beans'],[/chestnut(?!.*mush)|καστανο(?!σ)/,'nut'],[/red fruits|κοκκινα φρουτα/,'berr'],[/katakuri/,'flour'],[/(^|\s)αζι\s/,'aji'],[/γκαναζ/,'cremeux'],
+[/μοσχολεμον/,'lime'],[/μελιτζανοσαλατ/,'aub'],[/πατζαρ/,'beet'],[/eschalot/,'shallot'],[/ματζουραν|marjoram/,'basil'],[/μοσχοσιταρ|μοσχοκαρυδ|nutmeg/,'cumin'],[/αλατι κρεατ|meat salt/,'salt'],[/νεροκαρδαμ|καρδαμιν/,'cress'],[/darjeel/,'tea'],[/maple|marple/,'syr'],[/κουλουρακ/,'bisc'],[/αμπελοφυλλ/,'leafs'],[/γογγυλ/,'radish'],[/γλυκομπιζελ/,'beans'],[/chestnut(?!.*mush)|καστανο(?!σ)/,'nut'],[/red fruits|κοκκινα φρουτα/,'berr'],[/katakuri/,'flour'],[/(^|\s)αζι\s/,'aji'],[/γκαναζ/,'cremeux'],
 [/φρεσκ\S* κρεμμυδι|κρεμμυδι[α]? φρεσκ|fresh onion/,'spring'],[/μαυροδαφν/,'wine'],[/poivron|florin/,'bell'],[/kombucha/,'tea'],[/κολοκασ/,'radish'],
 [/αχλαδ|\bpoires?\b|\bpears?\b/,'pear'],[/poireau|\bπρασ[οα]\b|cebette/,'spring'],[/δεντρολ|δενδρολ|rosemar/,'rosem'],
 [/μπισκοτ|biscuit|digestive|cookies|πτι μπερ|petit beurre/,'bisc'],[/(self raising|all purpose|corn) flower/,'flour'],[/ανθ(οσ|ο) (μαυρου )?αλατιου|fleur de sel/,'salt'],
@@ -290,7 +290,7 @@ const KEYS={};for(const r of ING)KEYS[r[0]]=r[2];
 const plain=y=>y.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
 const UNIT=/¦(γρ?|gr?|grm?s?|grams?|kg|kilo|κιλ[οα]|ml|lt?r?|cl|τεμ|τμχ|pcs?|qs|pm|κσ|κγ|κ|σ)¦/g;
 function ing(line){
-  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' ').replace(/cooking liquids?/gi,' ').replace(/(^|\s)μισ[όήοη](?=\s+\S)/g,' ').replace(/(^|[\s—–-])μεγ[άα]λ\S*/gi,'$1 '),a=x.replace(/\[[^\]]*\]/g,' '),b=a.replace(/\((?!\s*(?:puree|πουρ|powder|σκόν|dried|αποξηρ|τηγαν|fried|smoked|καπν|white|λευκ|άσπρ|red\b|κόκκ|κοκκ|black|μαύρ|πράσιν|green|seed|σπόρ|βούβαλ|βουβαλ|buffal))[^)]*\)/gi,' '),T=[];
+  const x=String(line).replace(/(χωρίς|χωρις|without|\bno )[^,()]*/gi,' ').replace(/cooking liquids?/gi,' ').replace(/(^|\s)μισ[όήοη](?=\s+\S)/g,' ').replace(/(^|[\s—–-])μεγ[άα]λ\S*/gi,'$1 '),a=x.replace(/\[[^\]]*\]/g,' '),b=a.replace(/\((?!\s*(?:puree|πουρ|powder|σκόν|dried|αποξηρ|τηγαν|fried|smoked|καπν|white|λευκ|άσπρ|red\b|κόκκ|κοκκ|black|μαύρ|πράσιν|green|seed|σπόρ|βούβαλ|βουβαλ|buffal|κομμ|κονκασ|concass|diced|sliced|chopped|τριμμ|grated|στη[νς]? μ[έε]ση))[^)]*\)/gi,' '),T=[];
   for(const v of [b,a]){const m=/^.*(?::\s|\s[—–]\s)(.*)$/.exec(v);if(m)T.push(m[1])}T.push(b,a,x);
   if((b.match(/,\s|\+|;/g)||[]).length>3)return{k:'',y:'',s:svg(box)}; /* a whole recipe on one line: no single picture is right */
   for(const y of T){if(!/[a-zα-ωά-ώ]{2}/i.test(y))continue;
@@ -479,5 +479,16 @@ function kind(r){
   if(c==='Desserts')return p&&!w?'item':'dish';
   return p&&!w?'item':c==='Pastries & Sweets'?(p?'item':'dish'):'dish';
 }
-return{ing,tools,toolName,toolPic,plan,floor,side,mini,test,kind,hx,TOOL};
+/* a recipe without its own picture: the drawing of the main ingredient that its name gives, or '' when the name does not say */
+const MAIN=new Set('aub carrot beet radish swpot potato aspar brocc artic cauli beans bean mush cucum corn avo tom onion shallot leafs celery bell olive prawn octo shell roe anch salm tuna fishf chick lamb meat saus bacon mince egg tofu rice nood pasta cheese blue burr truf mango pine melon'.split(' ')),
+  SEA=new Set('prawn octo shell roe anch salm tuna fishf'.split(' ')),
+  BYNAME=new Set(['Starters','Mains - Fish & Seafood','Sides & Vegetables','Other']);
+function byName(r){
+  if(!BYNAME.has(r.category))return'';
+  const w=String(r.recipe_name||'').split(/\s*[/|:—(]/)[0].match(/\p{L}+/gu)||[];
+  for(let i=0;i<w.length;i++)for(const y of [w.slice(i,i+2).join(' '),w[i]]){const g=ing(y);if(MAIN.has(g.k)&&!(r.category==='Sides & Vegetables'&&g.k==='meat')&&!(r.category.startsWith('Mains')&&!SEA.has(g.k)))return g.s}
+  if(/ceviche/i.test(r.recipe_name)&&!/hongos/i.test(r.recipe_name))return ing('fish').s;
+  return'';
+}
+return{byName,ing,tools,toolName,toolPic,plan,floor,side,mini,test,kind,hx,TOOL};
 })();
