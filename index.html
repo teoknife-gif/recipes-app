@@ -2,11 +2,11 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-29.2">
+<meta name="app-version" content="2026-12-29.3">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +20,7 @@
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{font-size:calc(16px*var(--fs))}
-html{overscroll-behavior-x:none}
+html{overscroll-behavior-x:none;-webkit-text-size-adjust:100%}html,body,dialog,button,.wrap{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 var(--font),var(--fall);overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -77,17 +77,18 @@ header{background:var(--top);color:var(--cream);padding-block:max(16px,env(safe-
 header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:hover{background:#f7ebdc40;opacity:1}
 #add{background:var(--ac);color:var(--onl)}#add:hover{background:var(--ac);opacity:1;filter:brightness(1.08)}
 .top{display:flex;align-items:center;gap:10px}
-.top h1{flex:1;font-size:clamp(1.9rem,5vw,2.9rem);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
+.top,.find,.bar,.dock{font-size:16px}.top .btn,.bar>.btn{font-size:16px;padding-inline:16px}.top .btn.round,.bar>.btn.round{padding:0}
+.top h1{flex:1;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;overflow-wrap:anywhere}
 .top .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 .find{position:relative;margin-top:16px}
 .find svg{position:absolute;left:18px;top:50%;translate:0 -50%;width:22px;color:#1b1216;pointer-events:none}
-#search{width:100%;min-height:56px;border:0;border-radius:20px;background:#fff;color:#1b1216;padding:0 56px 0 52px;font-size:max(16px,1.1rem)}
+#search{width:100%;min-height:56px;border:0;border-radius:20px;background:#fff;color:#1b1216;padding:0 56px 0 52px;font-size:18px}
 #search::placeholder{color:#6b5d50;opacity:1}
 #search::-webkit-search-cancel-button{display:none}
 #clear{position:absolute;right:6px;top:50%;translate:0 -50%;background:none;color:#1b1216}
 #clear svg{position:static;translate:none}
 #bell{position:relative;overflow:visible}#bnum{position:absolute;top:-4px;right:-5px;min-width:22px;height:22px;border-radius:999px;background:#d3263f;color:#fff;font-size:13px;font-weight:800;line-height:22px;padding:0 5px;text-align:center}
-@media(max-width:560px){#add span{display:none}#add{width:44px;height:44px;padding:0}.top{gap:8px}.top .logo{width:52px}.top h1{font-size:clamp(1.2rem,6.2vw,1.75rem)}}
+@media(max-width:560px){#add span{display:none}#add{width:44px;height:44px;padding:0}.top{gap:8px}.top .logo{width:52px}.top h1{font-size:clamp(19px,6.2vw,28px)}}
 </style>
 <div class="head"><header><div class="wrap">
   <div class="top">
@@ -147,7 +148,7 @@ main{padding-bottom:120px}
 .dock button{min-height:48px;border:0;border-radius:999px;background:none;color:inherit;font-weight:700;padding:6px 18px;display:flex;align-items:center;justify-content:center;gap:9px;line-height:1.15;font-size:.96rem}.dock svg{width:22px;height:22px;flex:none}.dock .hot{background:var(--ac);color:var(--onl)}.dock :focus-visible{outline-color:var(--ac)}.dock .hot:focus-visible{outline-color:var(--cream)}
 #view .dock{position:sticky;inset:auto 0 max(12px,env(safe-area-inset-bottom)) auto;translate:none;margin:0 auto 12px;width:fit-content}
 #newicon{display:flex;gap:14px;align-items:flex-start;margin:14px 0 0;border:1px solid var(--line)}#newicon img{border-radius:14px;flex:none}#newicon p{margin:4px 0 12px}#pushask{margin:14px 0 0;border:1px solid var(--line)}#pushask p{margin-top:4px}#pushask .row{margin-top:12px}
-#toast{position:fixed;inset:auto auto 92px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5c4d42}
+#toast{position:fixed;font-size:16px;line-height:1.35;inset:auto auto 92px 50%;translate:-50% 0;background:#1b1216;color:#fff;border-radius:16px;padding:12px 18px;max-width:calc(100vw - 32px);width:max-content;font-weight:700;margin:0;border:1px solid #5c4d42}
 </style>
 <main class="wrap">
   <div id="newicon" class="note" hidden><img src="apple-touch-icon.png?v=2" alt="" width="60" height="60"><div><b data-t="niT"></b><p data-t="niHow"></p><button class="btn main" type="button" id="niok" data-t="niOk"></button></div></div>
@@ -173,7 +174,7 @@ dialog::backdrop{background:#121010b8}
 #set,#form,#box{width:min(600px,calc(100vw - 32px))}
 @media(max-width:640px){dialog,#set,#form,#box{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
 .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-.bar h2{flex:1;font-size:1.3rem;line-height:1.2}
+.bar h2{flex:1;font-size:21px;line-height:1.2}
 .hero{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .hero figure{flex:0 0 100%;margin:0;scroll-snap-align:center;position:relative;height:min(46vh,400px);display:grid;place-items:center;background:var(--soft)}
 .hero figure>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -253,13 +254,13 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 .alr{display:flex;align-items:center;gap:13px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;min-height:62px}.alr .ai{width:42px;height:42px}.alr span{flex:1;min-width:0;overflow-wrap:anywhere}.alr b{display:block;line-height:1.3}.alr small{display:block;color:var(--dim);font-size:max(13px,.86rem);line-height:1.35}.alr em{font-style:normal;font-weight:800;flex:none}
 .kd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-weight:700}
 /* cook mode, day lists, cost, labels */
-.dock{gap:2px}.dock button{flex-direction:column;gap:2px;font-size:max(12.5px,.8rem);padding:6px 15px;min-height:54px;min-width:74px;border-radius:22px}.dock{border-radius:28px}
+.dock{gap:2px}.dock button{flex-direction:column;gap:2px;font-size:13px;padding:6px 15px;min-height:54px;min-width:74px;border-radius:22px}.dock{border-radius:28px}
 #paper{display:none}@media print{body>*:not(#paper):not(#app){display:none!important}#app,dialog{display:none!important}#paper{display:block}body{background:#fff}.wrap{display:none}}
 #kd{width:min(680px,calc(100vw - 32px))}@media(max-width:640px){#kd{width:100vw}}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}.act .btn,.btn.big{min-height:56px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:1.06rem;border-radius:18px}
 .tls[hidden]{display:none!important}.tls{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.tls .btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:.4rem .8rem;font-size:.92rem;flex:1 0 auto}#kdb .btn,.ckb .btn{display:inline-flex;align-items:center;gap:7px}.alg .btn{background:none;border:0;padding:0 2px;min-height:40px;font-weight:700;font-size:.92rem;text-decoration:underline;text-underline-offset:4px;border-radius:8px}.alg .row,.alg .qc{margin-top:0}
 .hero .short{height:132px!important}
-#cook{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0;overflow:hidden}#cook[open]{display:flex;flex-direction:column}#cook .bar{flex:none}#cook .bar h2{font-size:1.02rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#cook{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;margin:0;overflow:hidden}#cook[open]{display:flex;flex-direction:column}#cook .bar{flex:none}#cook .bar h2{font-size:17px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ckp{flex:none;display:flex;gap:4px;padding:10px 16px 0}.ckp i{flex:1;height:6px;border-radius:9px;background:var(--soft)}.ckp .on{background:var(--ac)}
 .ckb{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px clamp(18px,5vw,64px) 26px;outline:0;width:100%;max-width:980px;margin-inline:auto}
 .ckb h3{font-size:1.5rem;line-height:1.2;margin-bottom:12px}.ckc{color:var(--dim);font-weight:700}.ckt{font-size:clamp(1.45rem,5.6vw,2.2rem);line-height:1.42;font-weight:600;overflow-wrap:anywhere;margin-top:8px;white-space:pre-wrap}
@@ -294,7 +295,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
     <p class="note" id="myrole" style="margin:0 0 24px" hidden></p>
     <fieldset><legend data-t="lang"></legend><div class="opts" id="langs"></div><label class="ck" style="border:0;margin-top:6px"><input type="checkbox" id="trall"><span data-t="trAll" style="font-weight:700"></span></label><p class="hint" data-t="langNote" style="margin-top:0"></p></fieldset>
     <fieldset><legend data-t="font"></legend><div class="opts" id="fonts"></div></fieldset>
-    <fieldset><legend data-t="size"></legend><div class="sz"><span aria-hidden="true">A</span><input id="size" type="range" min="0" max="5" step="1" data-l="size"><span aria-hidden="true">A</span></div></fieldset>
+    <fieldset><legend data-t="size"></legend><div class="sz"><span aria-hidden="true">A</span><input id="size" type="range" min="0" max="6" step="1" data-l="size"><span aria-hidden="true">A</span></div></fieldset>
     <fieldset><legend data-t="look"></legend><div class="opts" id="modes"></div></fieldset>
     <fieldset><legend data-t="colour"></legend><div id="cols"></div><label id="own"><input id="pick" type="color"><span data-t="own"></span></label></fieldset>
     <fieldset><legend data-t="alerts"></legend><button class="btn" type="button" id="goal" data-t="openAlerts"></button></fieldset>
@@ -322,7 +323,7 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 <style>
 #inbox{width:min(640px,calc(100vw - 32px));height:min(780px,calc(100dvh - 32px));overflow:hidden}#inbox[open]{display:flex;flex-direction:column}
 @media(max-width:640px){#inbox{width:100vw;height:var(--vv,100dvh);max-height:none;margin:0}}
-#inbox .tabs{margin:12px 16px 0;max-width:none;flex:none}#inbox .tabs button{flex:1 1 auto;padding:5px 9px;font-size:.93rem;white-space:nowrap}
+#inbox .tabs{margin:12px 16px 0;max-width:none;flex:none}#inbox .tabs button{flex:1 1 auto;padding:5px 9px;font-size:min(.93rem,16px);white-space:nowrap}
 .nb{display:inline-block;min-width:20px;border-radius:99px;background:#d3263f;color:#fff;font-size:12.5px;font-weight:800;line-height:20px;padding:0 6px;margin-inline-start:6px;text-align:center}
 #inlist{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:12px 16px 24px}
 .th{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px}
@@ -409,7 +410,7 @@ lang:"言語",langNote:"メニューの言語が変わります。レシピは�
 sFiles:"個人ファイル",sNote:"手書きノート",sShot:"スクリーンショット",sBook:"料理本",sApp:"アプリで追加",
 f:["まるみ","すっきり","ぷっくり","本","スラブ","手書き","端末のフォント"],c:["オレンジ","コーラル","イエロー","ミント","スカイブルー","ピンク","レッド","ライム","グリーン","ターコイズ","ネイビー","ライラック","パープル","ワインレッド","ブラウン","グレー","ブラック"],own:"好きな色を選ぶ",team:"チームと権限",teamHow:"メンバーを追加するには、ページ上部のShareを押し、メールでEditorとして招待します(Teamプランの場合はContributorがおすすめです)。アプリを開いた人がここに表示されます。",teamNote:"新しいメンバーは、レシピの追加と自分のレシピの変更ができます。権限はここで変更できます。Viewerとして招待した人は閲覧のみです。",teamNone:"まだ他の人はアプリを開いていません。",rRead:"閲覧のみ",rAdd:"追加・自分のレシピを変更",rAll:"すべて変更",some:"メンバー",mine:"あなたの権限：{n}",by:"追加した人：{n}",denied:"変更する権限がありません。アプリのオーナーに確認してください。",k:["前菜","サラダ","スープ","肉料理","魚介料理","鶏・家禽料理","パスタ・米","ソース・ドレッシング","付け合わせ・野菜","パン・生地","焼き菓子・スイーツ","デザート","朝食","カクテル・飲み物","参考資料","その他"]}};
 const FONTS=[["M PLUS Rounded 1c","M+PLUS+Rounded+1c:wght@400;500;700;800"],["Commissioner","Commissioner:wght@400..800"],["Comfortaa","Comfortaa:wght@400..700"],["Literata","Literata:wght@400..800"],["Roboto Slab","Roboto+Slab:wght@400..800"],["Mynerve","Mynerve"],["system-ui",""]];
-const SIZES=[.9,1,1.12,1.25,1.4,1.6],COLS=["#f57f17","#ff8367","#ffc93c","#4fd1a5","#62bbff","#ff74b1","#ef4b5b","#a5dd4a","#2f8f5b","#2cc5c9","#27418f","#b79bff","#7b4fd0","#8e2448","#a9714b","#aab2bd","#2a2327"],MODES=["auto","light","dark"];
+const SIZES=[.9,1,1.12,1.25,1.4,1.6,1.85],COLS=["#f57f17","#ff8367","#ffc93c","#4fd1a5","#62bbff","#ff74b1","#ef4b5b","#a5dd4a","#2f8f5b","#2cc5c9","#27418f","#b79bff","#7b4fd0","#8e2448","#a9714b","#aab2bd","#2a2327"],MODES=["auto","light","dark"];
 
 /* drawings: K ink, W white */
 const K='#1b1216',W='#fff',s=(b)=>`<svg viewBox="0 0 64 64" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${b}</svg>`;
@@ -1052,7 +1053,7 @@ function drawView(){
   const r=find(openId);if(!r){$('view').close();return}
   const i=ci(r),P=pics(r),ed=canEdit(r),hero=$('view').querySelector('.hero'),sl=hero?.scrollLeft||0,st=$('view').scrollTop,x=tr?.v||r,tl=!!tr?.v,b=(a,k,c='btn')=>`<button class="${c}" type="button" data-a="${a}">${esc(t(k))}</button>`;
   const sh=sheetOf(r),kd=kindOf(r),pl=P.length?'':plate(r),ing=x.ingredients||[],m=(x.method||'').trim(),y=(r.yield_or_portions||'').trim(),no=(x.notes||'').trim(),by=r.added_by&&people[r.added_by];
-  $('view').innerHTML=`<div class="bar"><h2 style="font-size:1rem">${esc(cn(i))}</h2><button class="btn round" type="button" data-a="fav" aria-pressed="${favs.has(r.id)}" aria-label="${esc(t('fav'))}">${heart(favs.has(r.id))}</button><button class="btn round" type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
+  $('view').innerHTML=`<div class="bar"><h2 style="font-size:16px">${esc(cn(i))}</h2><button class="btn round" type="button" data-a="fav" aria-pressed="${favs.has(r.id)}" aria-label="${esc(t('fav'))}">${heart(favs.has(r.id))}</button><button class="btn round" type="button" data-close aria-label="${esc(t('close'))}">✕</button></div>
   <div class="hero"${vtab?' hidden':''}>${pl?`<figure class="plate" style="background:${Z.hx(sh.bg,HUE[i])}">${pl}</figure>`:P.length?P.map((p,j)=>`<figure><img src="${purl(p)}" alt="${esc(r.recipe_name)}">${ed?`<div class="ph">${j?`<button class="btn" type="button" data-a="cover" data-p="${p}">${esc(t('cover'))}</button>`:''}<button class="btn" type="button" data-a="rm" data-p="${p}">${esc(t('rmPhoto'))}</button></div>`:''}</figure>`).join(''):`<figure class="short" style="background:${HUE[i]}">${named(r)}</figure>`}</div>
   <div class="in"${admin()?'':` style='position:relative'`}>${admin()?'':`<div class="wm" style='background-image:${mark()}'></div>`}<h2 id="vname">${esc(r.recipe_name||'—')}</h2>${tl&&norm(x.recipe_name)!==norm(r.recipe_name)?`<p class="tn">${esc(x.recipe_name)}</p>`:''}<p class="meta">${kd?`<span class="pill">${esc(t(kd==='dish'?'kDish':'kItem'))}</span>`:''}${esc([src(r),y&&t('yield')+': '+y,by&&t('by').replace('{n}',nameOf(by))].filter(Boolean).join(' · '))}</p>
   <div class="act"><button class="btn main" type="button" data-a="cook">${KT?.I(KT.IC.cook,26)||''}${esc(KT?.w('cook')||'')}</button><button class="btn" type="button" data-a="today">${KT?.I(KT.IC.day,24)||''}${esc(KT?.w('toDay')||'')}</button></div>
@@ -1265,6 +1266,26 @@ addEventListener('touchend',e=>{
 /* ---- cook mode, day lists, cost and labels live in kitchen.js ---- */
 KT=window.Kitchen?.({$,esc,t,num,loc,sb,ok,err,toast,twice,nameOf,box,find:id=>find(id),pickRecipe,openAt,qNum,qText,alOf,alIco,HEAD,LANGS,ALG,keep:keepO,kept:keptO,role:()=>role(),base:r=>openId===r.id&&sc.id===r.id&&sc.base?sc.base:SCL?SCL.base(r.yield_or_portions):null,alN:(k,l)=>(T[l]?.alN||T.en.alN)[ALG.K.indexOf(k)],get lang(){return S.lang},get uid(){return uid},get people(){return people}})||null;
 $('dday').onclick=()=>KT?.openDays();
+/* two fingers change the size of the letters, never the page; on a photo they enlarge the photo while they stay on it */
+{let P=null;const far=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),no=e=>e.preventDefault();
+  ['gesturestart','gesturechange'].forEach(n=>addEventListener(n,no,{passive:false}));
+  addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const f=e.target.closest?.('.hero figure'),i=f?.querySelector('img');P={d:far(e),s:S.size,i};if(i){const b=f.getBoundingClientRect();i.style.transformOrigin=`${(e.touches[0].clientX+e.touches[1].clientX)/2-b.left}px ${(e.touches[0].clientY+e.touches[1].clientY)/2-b.top}px`}},{passive:true});
+  addEventListener('touchmove',e=>{
+    if(e.touches.length<2)return;if(e.cancelable)e.preventDefault();if(!P)return;const q=far(e)/P.d;
+    if(P.i){P.i.style.transform=`scale(${Math.min(5,Math.max(1,q))})`;return}
+    const n=Math.max(0,Math.min(SIZES.length-1,P.s+Math.trunc(Math.log(q)/Math.log(1.22))));if(n!==S.size)bigger(n);
+  },{passive:false});
+  const end=e=>{if(!P||e.touches.length>1)return;if(P.i){P.i.style.transform=''}else if(P.s!==S.size)store.set(S);P=null};
+  addEventListener('touchend',end);addEventListener('touchcancel',end);
+}
+/* what is in the middle of the screen stays there while the letters grow */
+function bigger(n){
+  const d=topBox(),box=d&&(d.querySelector('.ckb')||[...d.children].find(x=>x.scrollHeight>x.clientHeight+2&&/auto|scroll/.test(getComputedStyle(x).overflowY))||d),R=box?box.getBoundingClientRect():{left:0,top:0,width:innerWidth,height:innerHeight};
+  const root=d||$('app'),el=document.elementsFromPoint(R.left+R.width/2,R.top+R.height/2).find(x=>root.contains(x)&&x!==root&&x!==box&&!x.closest('.head,.bar,.dock,#jump')),y=el?.getBoundingClientRect().top;
+  S={...S,size:n};document.documentElement.style.setProperty('--fs',SIZES[n]);$('size').value=n;
+  if(el){const k=el.getBoundingClientRect().top-y;box?box.scrollTop+=k:scrollBy({top:k,behavior:'instant'})}
+  toast(t('size')+': '+num(Math.round(SIZES[n]*100))+'%');
+}
 applySettings();
 if(!sb){gate(true);setAuth('login','loadFail',true)}
 else{
