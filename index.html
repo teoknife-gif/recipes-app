@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-28.11">
+<meta name="app-version" content="2026-12-28.12">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -237,6 +237,18 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 .us{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,max(130px,9rem)),1fr));gap:16px 12px;line-height:1.3}.us span{display:block;margin-bottom:6px}.us.bgd span{background:var(--shb);border-radius:18px;padding:8px}.us b{display:block}
 .go{display:grid;gap:8px}.go>div{border:2px solid #1b1216;border-radius:14px;padding:8px 12px;line-height:1.35}.go b{display:block}
 #sheet p{line-height:1.5}.ft{font-size:max(13px,.86rem)}
+.qb,.alg{border:2px solid var(--line);border-radius:18px;padding:13px 15px;margin-top:18px}.qb h3,.alg h3{margin:0 0 10px}
+.qr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-weight:700}.qr label{display:flex;align-items:center;gap:8px;margin:0}
+.qb input{width:4.6em;min-height:46px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:4px 8px;text-align:center;font-weight:800;font-size:max(16px,1.1rem)}.qb input:disabled{opacity:.45}
+.qr .btn{min-width:46px;min-height:46px;padding:0;font-size:1.35rem}.qc{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.qc .btn{min-height:42px;padding:4px 11px}.qb .btn[aria-pressed=true]{background:var(--ac);color:var(--onl)}
+.qb p,.alg p{margin:11px 0 0;line-height:1.4;font-size:max(14px,.92rem)}.qb .on{font-weight:800;font-size:1.05rem}
+.qa{border:0;background:none;padding:0 1px;margin:0;font:inherit;color:inherit;font-weight:800;border-bottom:2px dotted color-mix(in srgb,var(--ink) 45%,transparent);cursor:pointer;min-height:0;white-space:nowrap}.qa.on{background:var(--ac);color:var(--onl);border:0;border-radius:7px;padding:1px 6px}
+.same{color:var(--dim);font-size:max(12.5px,.8rem);margin-inline-start:7px;white-space:nowrap}
+.ai{width:22px;height:22px;flex:none;vertical-align:-5px}.in li .ai,#sheet .ob .ai{display:inline-block;width:19px!important;height:19px!important;margin-inline-start:5px;opacity:.95}
+.ac{display:flex;flex-wrap:wrap;gap:8px}.ac button{display:flex;align-items:center;gap:7px;min-height:44px;border:0;border-radius:999px;background:#ffd9a8;color:#1b1216;font-weight:800;padding:4px 14px 4px 7px;line-height:1.15;text-align:start}.ac button.m{background:none;color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--line)}.ac .ai{width:30px;height:30px}
+.ais{display:flex!important;flex-wrap:wrap;gap:3px;margin-top:7px}.ais .ai{width:20px;height:20px}
+#lists .alb{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,transparent)}#lists .alb svg{width:24px;height:24px}
+.alr{display:flex;align-items:center;gap:13px;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;min-height:62px}.alr .ai{width:42px;height:42px}.alr span{flex:1;min-width:0;overflow-wrap:anywhere}.alr b{display:block;line-height:1.3}.alr small{display:block;color:var(--dim);font-size:max(13px,.86rem);line-height:1.35}.alr em{font-style:normal;font-weight:800;flex:none}
 .kd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;font-weight:700}
 </style>
 <dialog id="view" aria-labelledby="vname"></dialog>
@@ -302,6 +314,8 @@ form input,form select,form textarea{width:100%;border:2px solid var(--line);bor
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="sheets.js?v=5"></script>
 <script src="photos.js?v=5"></script>
+<script src="scale.js?v=1"></script>
+<script src="allergens.js?v=1"></script>
 <script>
 {
 /* public address and publishable key of the database; what each person may do is enforced there */
@@ -422,6 +436,9 @@ let all=[],loaded=false,q='',cat='',pick='',shown=48,openId=null,editId=null,bus
 const NT={};
 const Z=window.Sheets;let cards={},vtab=0;const ZT={},PL={};
 let uid=null,mail='',me=null,people={},favs=new Set(),lists=[],inList={},hiddenCats=new Set(),lastLoad=0;
+/* portions and allergens */
+const QA={"el":{"qty":"Ποσότητες","qFrom":"Η συνταγή βγάζει","qFor":"Θέλω","qPor":"μερίδες","qKnow":"Δεν γράφει μερίδες. Συμπλήρωσέ τες ή διάλεξε πολλαπλασιασμό.","qTap":"Μπορείς και να πατήσεις μια ποσότητα και να γράψεις πόσο έχεις.","qOn":"Ποσότητες ×{f}","qOnP":"Ποσότητες για {n} μερίδες (×{f})","qNote":"Δεν αλλάζουν οι ποσότητες μέσα στην εκτέλεση, οι χρόνοι, οι θερμοκρασίες και τα ταψιά. Σε μεγάλες παρτίδες δοκίμασε το αλάτι, τα μπαχαρικά και τη μαγιά.","qReset":"Αρχικές ποσότητες","qSame":"δεν άλλαξε","qHave":"Πόσο έχεις ή θέλεις;","qWas":"Η συνταγή γράφει: {q}","qGo":"Υπολόγισε","qLess":"Λιγότερες","qMore":"Περισσότερες","alg":"Αλλεργιογόνα","alMay":"ίσως","alHas":"Περιέχει","alMays":"Ίσως περιέχει, δες την ετικέτα","alNone":"Δεν βρέθηκε κάποιο από τα 14 στα γραμμένα υλικά. Αυτό δεν σημαίνει ότι δεν έχει.","alAuto":"Βρέθηκαν αυτόματα από τα υλικά. Επιβεβαίωσέ τα πριν απαντήσεις σε πελάτη.","alOk":"Ελέγχθηκε από {n}, {d}.","alOld":"Τα υλικά άλλαξαν μετά τον τελευταίο έλεγχο. Θέλει ξανά έλεγχο.","alCheck":"Έλεγχος αλλεργιογόνων","alCheckHow":"Κράτα τσεκαρισμένα όσα έχει το πιάτο. Τα «ίσως» είναι ήδη μέσα· βγάλε τα μόνο αν είδες την ετικέτα.","alSave":"Τα έλεγξα, αποθήκευση","alBy":"Από πού προκύπτει","alMan":"Το πρόσθεσε όποιος έκανε τον έλεγχο.","alList":"Τα 14 αλλεργιογόνα. Πάτησε ένα για να δεις σε ποιες συνταγές υπάρχει.","alFree":"Ελεγμένες ότι δεν το έχουν","alBack":"Όλα τα αλλεργιογόνα","alZero":"Καμία","alWarn":"Η λίστα βγαίνει αυτόματα από τα γραμμένα υλικά και μπορεί να της ξεφύγει κάτι. Για πελάτη με αλλεργία, μίλα πάντα με την κουζίνα.","alN":["Γλουτένη","Καρκινοειδή","Αυγό","Ψάρι","Φιστίκια αράπικα","Σόγια","Γάλα","Ξηροί καρποί","Σέλινο","Μουστάρδα","Σουσάμι","Θειώδη","Λούπινο","Μαλάκια"],"alD":["Αλεύρι, ψωμί, ζυμαρικά, σόγια σως, μπίρα","Γαρίδα, καραβίδα, αστακός, καβούρι, μπισκ","Μαγιονέζα, μαρέγκα, κρέμες, ζύμες","Σάλτσα ψαριού, dashi, αντζούγια, ταραμάς, Worcestershire","Φυστικοβούτυρο, satay","Σόγια σως, miso, tofu, edamame","Βούτυρο, κρέμα, γιαούρτι, κάθε τυρί","Αμύγδαλο, φουντούκι, καρύδι, κάσιους, φιστίκι Αιγίνης","Σέλερι, σελινόριζα, πολλοί έτοιμοι ζωμοί","Μουστάρδα, σινάπι, πολλά dressing","Ταχίνι, σησαμέλαιο, χούμους, ζάταρ","Κρασί, βαλσάμικο, πολλά ξύδια, αποξηραμένα φρούτα","Αλεύρι ή σπόροι λούπινου","Χταπόδι, καλαμάρι, σουπιά, μύδι, χτένι, στρείδι"]},"en":{"qty":"Amounts","qFrom":"Recipe makes","qFor":"I want","qPor":"portions","qKnow":"No portions written. Fill them in or pick a multiple.","qTap":"You can also tap an amount and type how much you have.","qOn":"Amounts ×{f}","qOnP":"Amounts for {n} portions (×{f})","qNote":"Amounts inside the method, times, temperatures and tin sizes do not change. For big batches, taste the salt, spices and yeast.","qReset":"Original amounts","qSame":"not changed","qHave":"How much do you have or want?","qWas":"The recipe says: {q}","qGo":"Work it out","qLess":"Fewer","qMore":"More","alg":"Allergens","alMay":"maybe","alHas":"Contains","alMays":"May contain, check the label","alNone":"None of the 14 was found in the written ingredients. That does not mean it has none.","alAuto":"Found automatically from the ingredients. Confirm before you answer a guest.","alOk":"Checked by {n}, {d}.","alOld":"The ingredients changed after the last check. Check again.","alCheck":"Check the allergens","alCheckHow":"Keep ticked what the dish contains. The “maybe” ones are already in; untick them only if you read the label.","alSave":"I checked them, save","alBy":"Where it comes from","alMan":"Added by the person who checked.","alList":"The 14 allergens. Tap one to see which recipes have it.","alFree":"Checked, without it","alBack":"All allergens","alZero":"None","alWarn":"This list is made automatically from the written ingredients and can miss something. For a guest with an allergy, always ask the kitchen.","alN":["Gluten","Crustaceans","Egg","Fish","Peanuts","Soy","Milk","Tree nuts","Celery","Mustard","Sesame","Sulphites","Lupin","Molluscs"],"alD":["Flour, bread, pasta, soy sauce, beer","Prawn, langoustine, lobster, crab, bisque","Mayonnaise, meringue, custards, doughs","Fish sauce, dashi, anchovy, roe, Worcestershire","Peanut butter, satay","Soy sauce, miso, tofu, edamame","Butter, cream, yogurt, every cheese","Almond, hazelnut, walnut, cashew, pistachio","Celery, celeriac, many ready stocks","Mustard, mustard seed, many dressings","Tahini, sesame oil, hummus, za’atar","Wine, balsamic, many vinegars, dried fruit","Lupin flour or seeds","Octopus, squid, cuttlefish, mussel, scallop, oyster"]},"fr":{"qty":"Quantités","qFrom":"La recette donne","qFor":"Je veux","qPor":"portions","qKnow":"Portions non indiquées. Remplissez-les ou choisissez un multiple.","qTap":"Vous pouvez aussi toucher une quantité et écrire ce que vous avez.","qOn":"Quantités ×{f}","qOnP":"Quantités pour {n} portions (×{f})","qNote":"Les quantités dans la préparation, les temps, les températures et les moules ne changent pas. Pour les grandes quantités, goûtez le sel, les épices et la levure.","qReset":"Quantités d’origine","qSame":"inchangé","qHave":"Combien avez-vous ou voulez-vous ?","qWas":"La recette indique : {q}","qGo":"Calculer","qLess":"Moins","qMore":"Plus","alg":"Allergènes","alMay":"peut-être","alHas":"Contient","alMays":"Peut contenir, voir l’étiquette","alNone":"Aucun des 14 trouvé dans les ingrédients écrits. Cela ne veut pas dire qu’il n’y en a pas.","alAuto":"Trouvés automatiquement. À confirmer avant de répondre à un client.","alOk":"Vérifié par {n}, {d}.","alOld":"Les ingrédients ont changé depuis la dernière vérification. À revérifier.","alCheck":"Vérifier les allergènes","alCheckHow":"Gardez cochés ceux que contient le plat. Les « peut-être » sont déjà cochés ; ne les décochez qu’après avoir lu l’étiquette.","alSave":"Vérifié, enregistrer","alBy":"D’où cela vient","alMan":"Ajouté par la personne qui a vérifié.","alList":"Les 14 allergènes. Touchez-en un pour voir les recettes.","alFree":"Vérifiées, sans","alBack":"Tous les allergènes","alZero":"Aucune","alWarn":"Liste automatique à partir des ingrédients écrits, elle peut oublier quelque chose. Pour un client allergique, demandez toujours à la cuisine.","alN":["Gluten","Crustacés","Œuf","Poisson","Arachides","Soja","Lait","Fruits à coque","Céleri","Moutarde","Sésame","Sulfites","Lupin","Mollusques"],"alD":["Farine, pain, pâtes, sauce soja, bière","Crevette, langoustine, homard, crabe, bisque","Mayonnaise, meringue, crèmes, pâtes","Sauce poisson, dashi, anchois, œufs de poisson, Worcestershire","Beurre de cacahuète, satay","Sauce soja, miso, tofu, edamame","Beurre, crème, yaourt, tous les fromages","Amande, noisette, noix, cajou, pistache","Céleri, céleri-rave, beaucoup de bouillons","Moutarde, graines, beaucoup de sauces","Tahini, huile de sésame, houmous, zaatar","Vin, balsamique, beaucoup de vinaigres, fruits secs","Farine ou graines de lupin","Poulpe, calamar, seiche, moule, Saint-Jacques, huître"]},"sr":{"qty":"Količine","qFrom":"Recept daje","qFor":"Želim","qPor":"porcija","qKnow":"Porcije nisu upisane. Upiši ih ili izaberi množenje.","qTap":"Možeš i da dodirneš količinu i upišeš koliko imaš.","qOn":"Količine ×{f}","qOnP":"Količine za {n} porcija (×{f})","qNote":"Količine u pripremi, vremena, temperature i kalupi se ne menjaju. Kod velikih količina probaj so, začine i kvasac.","qReset":"Prvobitne količine","qSame":"nije promenjeno","qHave":"Koliko imaš ili želiš?","qWas":"U receptu piše: {q}","qGo":"Izračunaj","qLess":"Manje","qMore":"Više","alg":"Alergeni","alMay":"možda","alHas":"Sadrži","alMays":"Možda sadrži, pogledaj etiketu","alNone":"Nijedan od 14 nije nađen u upisanim sastojcima. To ne znači da ga nema.","alAuto":"Pronađeno automatski iz sastojaka. Potvrdi pre nego što odgovoriš gostu.","alOk":"Proverio/la {n}, {d}.","alOld":"Sastojci su promenjeni posle poslednje provere. Proveri ponovo.","alCheck":"Provera alergena","alCheckHow":"Ostavi označeno ono što jelo sadrži. „Možda“ su već označeni; skini ih samo ako si video etiketu.","alSave":"Provereno, sačuvaj","alBy":"Odakle potiče","alMan":"Dodala je osoba koja je proverila.","alList":"14 alergena. Dodirni jedan da vidiš u kojim je receptima.","alFree":"Provereno, bez njega","alBack":"Svi alergeni","alZero":"Nijedan","alWarn":"Lista se pravi automatski iz upisanih sastojaka i može nešto da propusti. Za gosta sa alergijom uvek pitaj kuhinju.","alN":["Gluten","Rakovi","Jaja","Riba","Kikiriki","Soja","Mleko","Orašasti plodovi","Celer","Senf","Susam","Sulfiti","Lupina","Mekušci"],"alD":["Brašno, hleb, testenina, soja sos, pivo","Škamp, jastog, kraba, bisk","Majonez, puslice, kremovi, testa","Riblji sos, dashi, inćuni, ikra, Worcestershire","Kikiriki puter, satay","Soja sos, miso, tofu, edamame","Puter, pavlaka, jogurt, svaki sir","Badem, lešnik, orah, indijski orah, pistać","Celer, koren celera, mnogi gotovi temeljci","Senf, slačica, mnogi prelivi","Tahini, susamovo ulje, humus, zatar","Vino, balzamiko, mnoga sirćeta, suvo voće","Brašno ili seme lupine","Hobotnica, lignja, sipa, dagnja, kapica, ostriga"]},"ja":{"qty":"分量計算","qFrom":"レシピの分量","qFor":"作りたい量","qPor":"人分","qKnow":"人数の記載がありません。入力するか倍率を選んでください。","qTap":"分量をタップして、手元の量を入力することもできます。","qOn":"分量 ×{f}","qOnP":"{n}人分の分量（×{f}）","qNote":"作り方の中の分量、時間、温度、型の大きさは変わりません。大量に作るときは塩、スパイス、酵母を確認してください。","qReset":"元の分量","qSame":"変更なし","qHave":"手元の量、または必要な量は？","qWas":"レシピの記載：{q}","qGo":"計算する","qLess":"減らす","qMore":"増やす","alg":"アレルゲン","alMay":"可能性あり","alHas":"含む","alMays":"含む可能性あり（表示を確認）","alNone":"記載の材料からは14品目は見つかりませんでした。含まれないという意味ではありません。","alAuto":"材料から自動で検出しました。お客様に答える前に確認してください。","alOk":"{n}が確認済み（{d}）。","alOld":"前回の確認後に材料が変わりました。再確認が必要です。","alCheck":"アレルゲンを確認","alCheckHow":"料理に含まれるものにチェックを残してください。「可能性あり」は選択済みです。表示を確認した場合のみ外してください。","alSave":"確認済み、保存","alBy":"由来する材料","alMan":"確認した人が追加しました。","alList":"14品目のアレルゲン。タップすると該当レシピが表示されます。","alFree":"含まないと確認済み","alBack":"すべてのアレルゲン","alZero":"なし","alWarn":"記載の材料から自動で作成した一覧で、漏れがあり得ます。アレルギーのお客様には必ず厨房に確認してください。","alN":["グルテン","甲殻類","卵","魚","落花生","大豆","乳","ナッツ類","セロリ","マスタード","ごま","亜硫酸塩","ルピナス","軟体動物"],"alD":["小麦粉、パン、パスタ、醤油、ビール","エビ、手長エビ、ロブスター、カニ、ビスク","マヨネーズ、メレンゲ、カスタード、生地","魚醤、だし、アンチョビ、魚卵、ウスターソース","ピーナッツバター、サテ","醤油、味噌、豆腐、枝豆","バター、クリーム、ヨーグルト、チーズ全般","アーモンド、ヘーゼルナッツ、くるみ、カシュー、ピスタチオ","セロリ、根セロリ、市販のだし","マスタード、からし、ドレッシング","タヒニ、ごま油、フムス、ザータル","ワイン、バルサミコ、酢、ドライフルーツ","ルピナスの粉や種","タコ、イカ、ムール貝、ホタテ、カキ"]}};
+for(const k in QA)Object.assign(T[k],QA[k]);
 const t=k=>T[S.lang][k]??T.en[k],ci=r=>{const i=CATS.indexOf(r.category);return i<0?15:i},cn=i=>t('k')[i];
 const loc=()=>S.lang==='sr'?'sr-Latn':S.lang,num=n=>n.toLocaleString(loc()),when=d=>new Date(d).toLocaleString(loc(),{dateStyle:'medium',timeStyle:'short'});
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/ς/g,'σ').replace(/đ/g,'dj');
@@ -560,16 +577,87 @@ async function load(){
     const [R,P,V,L,M,H]=await Promise.all([pages(),ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,last_seen')),ok(sb.from('favorites').select('recipe_id').eq('user_id',id)),ok(sb.from('lists').select('*').order('created_at')),ok(sb.from('list_recipes').select('list_id,recipe_id')),ok(sb.from('member_category_restrictions').select('category').eq('user_id',id))]);
     if(uid!==id)return;
     all=R.map(index);people=Object.fromEntries(P.map(p=>[p.id,p]));favs=new Set(V.map(x=>x.recipe_id));lists=L;inList={};M.forEach(x=>(inList[x.list_id]??=new Set()).add(x.recipe_id));hiddenCats=new Set(admin()?[]:H.map(x=>x.category));
-    if(people[id])me=people[id];loaded=true;lastLoad=Date.now();loadCards();$('fail').hidden=true;catOptions();draw();drawRole();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView();
+    if(people[id])me=people[id];loaded=true;lastLoad=Date.now();loadCards();loadAl();$('fail').hidden=true;catOptions();draw();drawRole();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView();
   }catch(x){console.error(x);if(!loaded){$('grid').innerHTML='';$('fail').hidden=false}}
 }
 /* the sheets and the dish/component choices; the app works without them */
+async function loadAl(){const id=uid;try{const c={};for(let i=0;;i+=1000){const d=await ok(sb.from('recipe_allergens').select('recipe_id,allergens,sum,checked_by,checked_at').order('recipe_id').range(i,i+999));d.forEach(x=>c[x.recipe_id]=x);if(d.length<1000)break}if(uid!==id)return;AL=c;noAL=false;draw();if(openId&&!tr&&!$('view').contains(document.activeElement))drawView()}catch(x){noAL=true;console.warn(x)}}
 async function loadCards(){if(!Z)return;const id=uid;try{const c={};for(let i=0;;i+=1000){const d=await ok(sb.from('recipe_cards').select('recipe_id,kind,sheet').order('recipe_id').range(i,i+999));d.forEach(x=>c[x.recipe_id]=x);if(d.length<1000)break}if(uid!==id)return;cards=c;for(const k in PL)delete PL[k];draw();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView()}catch(x){console.error(x)}}
 async function pages(){let a=[];for(let i=0;;i+=1000){const d=await ok(sb.from('recipes').select('id,recipe_name,category,ingredients,method,yield_or_portions,notes,source_attribution,seed,added_by,created_at,photos').order('recipe_name').order('id').range(i,i+999));a=a.concat(d);if(d.length<1000)return a}}
 $('retry').onclick=()=>{$('fail').hidden=true;load()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&loaded&&!busy&&Date.now()-lastLoad>120000)load();if(!document.hidden&&uid&&loaded)loadInbox()});
 
-function index(r){r.ingredients=Array.isArray(r.ingredients)?r.ingredients.map(String):[];r.added_at=r.seed?null:r.created_at;r._n=norm(r.recipe_name);r._x=r._n+'\n'+norm(r.source_attribution)+'\n'+norm(r.ingredients.join('\n'));return r}
+/* ---- portions: only what is shown changes, never the saved recipe ---- */
+let sc={id:null,f:1,base:null},AL={},noAL=true;
+const SCL=window.Scale,ALG=window.Allergens,fmtF=f=>num(+f.toFixed(f<10?2:1)),scOf=id=>sc.id===id?sc.f:1;
+const qWant=()=>sc.base?+(sc.base*sc.f).toFixed(sc.base*sc.f<20?1:0):null;
+const qSay=()=>sc.base?t('qOnP').replace('{n}',num(qWant())).replace('{f}',fmtF(sc.f)):t('qOn').replace('{f}',fmtF(sc.f));
+/* a translated line is used only when it has the same amounts as the original one */
+const qSrc=(z,raw,f)=>f!==1&&z!==raw&&SCL.count(z)!==SCL.count(raw)?raw:z;
+const qText=(z,raw,f)=>!SCL||f===1?z:SCL.text(qSrc(z,raw,f),f);
+function qLine(z,raw,k){
+  const f=scOf(openId);if(!SCL)return esc(z);let n=0;
+  const h=SCL.pieces(qSrc(z,raw,f),f).map(q=>q.v?`<button type="button" class="qa${f===1?'':' on'}" data-a="qa" data-k="${k}" data-n="${n++}">${esc(q.s)}</button>`:esc(q.s)).join('');
+  return h+(f!==1&&!n?`<span class="same">${esc(t('qSame'))}</span>`:'');
+}
+function qBar(r){
+  if(!SCL||!r.ingredients.some(z=>SCL.count(z)))return'';const f=sc.f,w=qWant();
+  return `<section class="qb"><h3>${esc(t('qty'))}</h3><div class="qr"><label>${esc(t('qFrom'))} <input id="qbase" inputmode="decimal" autocomplete="off" value="${sc.base?esc(num(sc.base)):''}" placeholder="?"></label><span style="display:flex;align-items:center;gap:8px"><label for="qwant">${esc(t('qFor'))}</label><button type="button" class="btn" data-a="qm" aria-label="${esc(t('qLess'))}" ${w?'':'disabled'}>−</button><input id="qwant" inputmode="decimal" autocomplete="off" value="${w?esc(num(w)):''}" ${w?'':'disabled'}><button type="button" class="btn" data-a="qp" aria-label="${esc(t('qMore'))}" ${w?'':'disabled'}>+</button> ${esc(t('qPor'))}</span></div>
+  <div class="qc">${[.5,1,2,3,5,10].map(x=>`<button type="button" class="btn" data-a="qx" data-v="${x}" aria-pressed="${Math.abs(f-x)<1e-9}">×${x===.5?'½':x}</button>`).join('')}</div>
+  ${f===1?`<p class="hint">${sc.base?'':esc(t('qKnow'))+' '}${esc(t('qTap'))}</p>`:`<p class="on" role="status">${esc(qSay())}</p><p class="hint">${esc(t('qNote'))}</p><div class="qc"><button type="button" class="btn" data-a="qx" data-v="1">↺ ${esc(t('qReset'))}</button></div>`}</section>`;
+}
+const qNum=v=>{const x=String(v).trim().replace(/\s/g,'').replace(/^(\d{1,3})[.,](\d{3})$/,'$1$2').replace(',','.');return/^\d+(\.\d+)?$/.test(x)&&+x>0&&+x<=100000?+x:null};
+const qSet=f=>{if(f>0&&isFinite(f)&&f<=10000){sc.f=Math.abs(f-1)<1e-9?1:f;drawView()}};
+/* "I have 3 kg of this": everything else follows */
+function qAsk(r,k,n){
+  const L=r.ingredients[k],Q=SCL.pieces(L,1),i=Q.findIndex((q,j)=>q.v&&Q.slice(0,j).filter(z=>z.v).length===n),a=Q[i];if(!a)return;
+  const un=(/^\s?\(?([^\s\d,;()]{1,12})/.exec(Q[i+1]?.s||'')||[,''])[1];
+  box(t('qHave'),`<form><p class="hint" style="margin:0 0 12px">${esc(t('qWas').replace('{q}',L.trim()))}</p><label style="display:flex;align-items:center;gap:10px"><input id="qhave" inputmode="decimal" autocomplete="off" required style="width:7em;min-height:50px;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:6px 12px;font-weight:800;font-size:max(18px,1.2rem)" value="${esc(SCL.show(a.v*sc.f,a.k,a.c))}"><b>${esc(un)}</b></label><button class="btn main" style="margin-top:16px">${esc(t('qGo'))}</button></form>`,(b,e)=>{if(e!=='submit')return;const v=SCL.parse($('qhave').value.trim()+(a.k==='kg'?' kg':' g')).find(q=>q.v)?.v??qNum($('qhave').value);if(!(v>0))return;$('box').close();qSet(v/a.v)});
+  setTimeout(()=>{$('qhave')?.focus();$('qhave')?.select()},60);
+}
+/* what is sent carries the amounts that are on the screen */
+function scaled(z,x){const f=scOf(z.id);if(f===1||!SCL)return[z,x];return[{...z,yield_or_portions:sc.base?`${num(qWant())} (×${fmtF(f)})`:[z.yield_or_portions,'×'+fmtF(f)].filter(Boolean).join(' ')},{...x,ingredients:(x.ingredients||[]).map((q,k)=>HEAD.test(String(q).trim())?q:qText(String(q),z.ingredients[k]??q,f))}]}
+/* ---- allergens ---- */
+const alSum=r=>{let h=5381;for(const c of r.recipe_name+'\n'+r.ingredients.join('\n')+'\n'+(r.method||''))h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+/* v: 2 has it, 1 maybe; ok: a person has checked it and nothing changed since */
+function alOf(r){
+  if(!ALG)return{ok:false,old:false,m:{}};const row=AL[r.id];if(r._al&&r._alr===row)return r._al;
+  const a=r._a??=ALG.recipe(r),ok1=!!row&&row.sum===alSum(r),m={};
+  for(const k of ALG.K){const v=ok1?(row.allergens.includes(k)?2:0):Math.max(a[k]?.v||0,row?.allergens.includes(k)?2:0);if(v)m[k]={v,from:a[k]?.from||[]}}
+  r._alr=row;return r._al={ok:ok1,old:!!row&&!ok1,m,row};
+}
+const alI=k=>ALG.K.indexOf(k),alName=k=>t('alN')[alI(k)],alIco=(k,l='')=>`<svg class="ai" viewBox="0 0 120 120" ${l?`role="img" aria-label="${esc(l)}"`:'aria-hidden="true"'}><use href="#al-${k}"/></svg>`;
+/* the 14 drawings, once in the page */
+if(ALG&&Z){const g={crust:'shrimp',egg:'egg',fish:'sardine',peanut:'peanut',soy:'edamame',milk:'milk',nuts:'hazelnut',celery:'celery',mustard:'mustard',sesame:'sesame',sulph:'white wine',lupin:'lavender flower',moll:'mussel'},w='<g stroke-linecap="round"><path d="M60 114V34" stroke="#b9801f" stroke-width="6" fill="none"/>'+[[60,20,0],[44,38,-32],[76,38,32],[44,60,-32],[76,60,32],[44,82,-32],[76,82,32]].map(([x,y,a])=>`<ellipse cx="${x}" cy="${y}" rx="10" ry="16" transform="rotate(${a} ${x} ${y})" fill="#f5b32e" stroke="#1b1216" stroke-width="4"/>`).join('')+'</g>';
+  document.body.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${ALG.K.map(k=>`<symbol id="al-${k}" viewBox="0 0 120 120">${k==='gluten'?w:Z.ing(g[k]).s.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</symbol>`).join('')}</svg>`)}
+const alRow=(z,on=2)=>{const l=ALG?ALG.line(z):{};return ALG?ALG.K.filter(k=>l[k]===on).map(k=>alIco(k,alName(k))).join(''):''};
+const alState=(r,a)=>a.ok?t('alOk').replace('{n}',nameOf(people[a.row.checked_by])).replace('{d}',new Date(a.row.checked_at).toLocaleDateString(loc(),{dateStyle:'medium'})):a.old?t('alOld'):Object.keys(a.m).length?t('alAuto'):t('alNone');
+const alKeys=(a,v)=>ALG.K.filter(k=>a.m[k]?.v===v);
+function alPart(r){
+  if(!ALG)return'';const a=alOf(r),K=[...alKeys(a,2),...alKeys(a,1)];
+  return `<section class="alg"><h3>${esc(t('alg'))}</h3>${K.length?`<div class="ac">${K.map(k=>`<button type="button" data-a="al" class="${a.m[k].v===1?'m':''}">${alIco(k)}<span>${esc(alName(k))}${a.m[k].v===1?` (${esc(t('alMay'))})`:''}</span></button>`).join('')}</div>`:''}<p>${a.ok?'✓ ':a.old?'⚠ ':''}${esc(alState(r,a))}${a.ok&&!K.length?' '+esc(t('alZero'))+'.':''}</p>${!noAL&&canOut()?`<button type="button" class="btn" data-a="alc" style="margin-top:12px">${esc(t('alCheck'))}</button>`:''}</section>`;
+}
+const alLines=r=>{const a=alOf(r),j=v=>alKeys(a,v).map(alName).join(', ');return[j(2)&&t('alHas')+': '+j(2),j(1)&&t('alMays')+': '+j(1),alState(r,a)]};
+function alBox(r){
+  const a=alOf(r);box(t('alg'),[2,1].map(v=>alKeys(a,v).map(k=>`<div class="alr" style="align-items:flex-start">${alIco(k)}<span><b>${esc(alName(k))}${v===1?` (${esc(t('alMay'))})`:''}</b><small>${a.m[k].from.length?a.m[k].from.slice(0,12).map(q=>'• '+esc(q[0])).join('<br>'):esc(t('alMan'))}</small></span></div>`).join('')).join('')+`<p class="note">${esc(alState(r,a))}</p>`);
+}
+function alCheck(r){
+  const a=alOf(r),n0=ALG.recipe(r);
+  box(t('alCheck'),`<form><p class="hint" style="margin:0 0 8px">${esc(t('alCheckHow'))}</p>${ALG.K.map((k,i)=>`<label class="ck"><input type="checkbox" value="${k}" ${a.m[k]?'checked':''}>${alIco(k)}<span><b>${esc(alName(k))}${!a.ok&&a.m[k]?.v===1?` (${esc(t('alMay'))})`:''}</b><small style="display:block;color:var(--dim)">${esc(n0[k]?.from.slice(0,3).map(q=>q[0].slice(0,60)).join(' · ')||t('alD')[i])}</small></span></label>`).join('')}<button class="btn main" style="margin-top:16px;min-height:50px">${esc(t('alSave'))}</button></form>`,async(f,e)=>{
+    if(e!=='submit')return;const b=f.querySelector('button.main');b.disabled=true;
+    try{const d=(await ok(sb.from('recipe_allergens').upsert({recipe_id:r.id,allergens:[...f.querySelectorAll('input:checked')].map(x=>x.value),sum:alSum(r),checked_by:uid,checked_at:new Date().toISOString()},{onConflict:'recipe_id'}).select('recipe_id,allergens,sum,checked_by,checked_at'),1))[0];AL[r.id]=d;$('box').close();draw();if(openId===r.id)drawView();toast(t('saved3'))}catch(x){toast(err(x));b.disabled=false}});
+}
+/* the list of the 14, and for each one the recipes that have it */
+async function alAll(){
+  box(t('alg'),`<p style="margin:0 0 6px;line-height:1.45">${esc(t('alList'))}</p><div id="all14">${ALG.K.map((k,i)=>`<button type="button" class="alr" data-b="al" data-k="${k}">${alIco(k)}<span><b>${esc(alName(k))}</b><small>${esc(t('alD')[i])}</small></span><em id="n-${k}"></em></button>`).join('')}</div><p class="note">${esc(t('alWarn'))}</p>`,(b,e)=>{if(e!=='click')return;if(b.dataset.b==='al')alOne(b.dataset.k);if(b.dataset.b==='back')alAll();if(b.dataset.b==='open'){const id=b.dataset.r;$('box').close();openView(id)}});
+  for(let i=0;i<all.length;i+=60){for(const r of all.slice(i,i+60))alOf(r);await new Promise(q=>setTimeout(q));if(!$('all14'))return}
+  for(const k of ALG.K){const e=$('n-'+k);if(e)e.textContent=num(all.filter(r=>alOf(r).m[k]?.v===2).length)}
+}
+function alOne(k){
+  const S0=[...all].sort((a,b)=>(a.recipe_name||'').localeCompare(b.recipe_name||'',loc())),g=(h,L)=>`<p class="lab" style="margin:20px 0 4px">${esc(h)} <small style="font-weight:500">${num(L.length)}</small></p>${L.map(r=>`<button type="button" class="th" data-b="open" data-r="${esc(r.id)}">${art(r)}<span><b style="white-space:normal">${esc(r.recipe_name||'—')}</b><em>${esc(cn(ci(r)))}${alOf(r).ok?' · ✓':''}</em></span></button>`).join('')||`<p class="hint">${esc(t('alZero'))}</p>`}`;
+  $('btitle').textContent=alName(k);$('bbody').innerHTML=`<button type="button" class="btn" data-b="back">← ${esc(t('alBack'))}</button><p style="margin:14px 0 0;line-height:1.45">${esc(t('alD')[alI(k)])}</p>${g(t('alHas'),S0.filter(r=>alOf(r).m[k]?.v===2))}${g(t('alMays'),S0.filter(r=>alOf(r).m[k]?.v===1))}${g(t('alFree'),S0.filter(r=>alOf(r).ok&&!alOf(r).m[k]))}<p class="note">${esc(t('alWarn'))}</p>`;$('box').scrollTop=0;
+}
+function index(r){r._a=r._al=r._d=undefined;r.ingredients=Array.isArray(r.ingredients)?r.ingredients.map(String):[];r.added_at=r.seed?null:r.created_at;r._n=norm(r.recipe_name);r._x=r._n+'\n'+norm(r.source_attribution)+'\n'+norm(r.ingredients.join('\n'));return r}
 /* "All" mixes the categories, newest additions first */
 function mix(a){const g=CATS.map(()=>[]),n=[];a.forEach(r=>r.added_at?n.push(r):g[ci(r)].push(r));n.sort((x,y)=>String(y.added_at).localeCompare(String(x.added_at)));for(let i=0;n.length<a.length;i++)g.forEach(x=>x[i]&&n.push(x[i]));return n}
 const sheetOf=r=>{const s=cards[r?.id]?.sheet;return Z&&s&&typeof s==='object'&&(s.kind==='dish'?Array.isArray(s.layers):s.kind==='item'&&Array.isArray(s.hero))?s:null};
@@ -592,12 +680,12 @@ function draw(){
   if(w.length)hits=[...hits].sort((a,b)=>w.every(x=>b._n.includes(x))-w.every(x=>a._n.includes(x)));
   const sc=$('cats').scrollLeft,sl=$('lists').scrollLeft;
   $('cats').innerHTML=`<button type="button" data-c="" aria-pressed="${cat===''}" style="padding-left:16px">${esc(t('all'))} <small>${num(m.length)}</small></button>`+CATS.map((c,i)=>n[i]||cat===i?`<button type="button" data-c="${i}" aria-pressed="${cat===i}"><i style="background:${HUE[i]}">${ART[i]}</i>${esc(cn(i))} <small>${num(n[i]||0)}</small></button>`:'').join('');
-  $('lists').innerHTML=`<button type="button" data-g="fav" aria-pressed="${pick==='fav'}">${heart(1)}${esc(t('fav'))} <small>${num(all.filter(r=>favs.has(r.id)).length)}</small></button>`+(Z?[['sheet','cSheet',all.filter(sheetOf).length],['dish','cDish',all.filter(r=>kindOf(r)==='dish').length],['item','cItem',all.filter(r=>kindOf(r)==='item').length]].map(([g,k,m])=>m?`<button type="button" data-g="${g}" aria-pressed="${pick===g}">${esc(t(k))} <small>${num(m)}</small></button>`:'').join(''):'')+lists.map(x=>`<button type="button" data-g="${esc(x.id)}" aria-pressed="${pick===x.id}">${esc(x.name)} <small>${num(all.filter(r=>inList[x.id]?.has(r.id)).length)}</small></button>`).join('')+`<button type="button" data-g="new">+ ${esc(t('newList'))}</button>`;
+  $('lists').innerHTML=(ALG?`<button type="button" class="alb" data-g="al">${alIco('gluten')}${esc(t('alg'))}</button>`:'')+`<button type="button" data-g="fav" aria-pressed="${pick==='fav'}">${heart(1)}${esc(t('fav'))} <small>${num(all.filter(r=>favs.has(r.id)).length)}</small></button>`+(Z?[['sheet','cSheet',all.filter(sheetOf).length],['dish','cDish',all.filter(r=>kindOf(r)==='dish').length],['item','cItem',all.filter(r=>kindOf(r)==='item').length]].map(([g,k,m])=>m?`<button type="button" data-g="${g}" aria-pressed="${pick===g}">${esc(t(k))} <small>${num(m)}</small></button>`:'').join(''):'')+lists.map(x=>`<button type="button" data-g="${esc(x.id)}" aria-pressed="${pick===x.id}">${esc(x.name)} <small>${num(all.filter(r=>inList[x.id]?.has(r.id)).length)}</small></button>`).join('')+`<button type="button" data-g="new">+ ${esc(t('newList'))}</button>`;
   $('cats').scrollLeft=sc;$('lists').scrollLeft=sl;
   const L=lists.find(x=>x.id===pick),own=L&&(admin()||L.created_by===uid);$('lbar').hidden=!own;
   $('grid').dataset.v=S.view;
   $('count').textContent=t('count').replace('{n}',num(hits.length));
-  $('grid').innerHTML=hits.slice(0,shown).map(r=>`<button type="button" data-id="${esc(r.id)}">${art(r)}<span class="txt"><b>${esc(r.recipe_name||'—')}</b><em data-n="${esc(r.id)}">${esc(S.tr&&NT[S.lang]?.[r.id]||'')}</em><span>${esc([cn(ci(r)),src(r)].filter(Boolean).join(' · '))}</span></span></button>`).join('');
+  $('grid').innerHTML=hits.slice(0,shown).map(r=>`<button type="button" data-id="${esc(r.id)}">${art(r)}<span class="txt"><b>${esc(r.recipe_name||'—')}</b><em data-n="${esc(r.id)}">${esc(S.tr&&NT[S.lang]?.[r.id]||'')}</em><span>${esc([cn(ci(r)),src(r)].filter(Boolean).join(' · '))}</span>${ALG&&alKeys(alOf(r),2).length?`<span class="ais">${alKeys(alOf(r),2).map(k=>alIco(k,alName(k))).join('')}</span>`:''}</span></button>`).join('');
   $('none').hidden=hits.length>0;$('more').hidden=hits.length<=shown;$('clear').hidden=!q;jumps();
   clearTimeout(draw.t);if(S.tr)draw.t=setTimeout(nameCards,250);
 }
@@ -605,7 +693,7 @@ $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remo
 $('more').onclick=()=>{shown+=48;draw()};
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('more').hidden){shown+=48;draw()}},{rootMargin:'500px'}).observe($('more'));
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;keep();cat=b.dataset.c===''?'':+b.dataset.c;shown=48;draw();$('cats').querySelector('[aria-pressed=true]').focus()};
-$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}keep();pick=pick===g?'':g;cat='';shown=48;draw()};
+$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}if(g==='al'){alAll();return}keep();pick=pick===g?'':g;cat='';shown=48;draw()};
 $('search').oninput=e=>{q=e.target.value;shown=48;draw();if(scrollY)scrollTo({top:0,behavior:'instant'})};
 /* the arrows show only when there is somewhere to go */
 const jumps=()=>{const m=document.documentElement.scrollHeight-innerHeight,long=m>innerHeight*.6||hits.length>shown;$('jup').hidden=!long||scrollY<200;$('jdown').hidden=!long||scrollY>m-120&&hits.length<=shown};
@@ -773,7 +861,7 @@ async function sendTo(w,z,note){
 /* inside the app everybody can share; sending a recipe out of the app is for administrators and editors */
 const canOut=()=>admin()||role()==='editor';
 function shareBox(z){
-  const P=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),loc())),go=(w)=>`<button class="btn main" type="button" data-b="to" data-to="${esc(w)}">${esc(t('send'))}</button>`,x=openId===z.id&&tr?.v||z;
+  const P=Object.values(people).filter(p=>p.id!==uid).sort((a,b)=>nameOf(a).localeCompare(nameOf(b),loc())),go=(w)=>`<button class="btn main" type="button" data-b="to" data-to="${esc(w)}">${esc(t('send'))}</button>`,[z1,x]=scaled(z,openId===z.id&&tr?.v||z);
   let pack=null;
   box(t('bShare'),`<div class="th" style="border:0;padding-top:0">${art(z)}<span><b style="white-space:normal">${esc(z.recipe_name||'—')}</b><em>${esc(t('shAll'))}</em></span></div>
   <label style="display:block;margin:6px 0 16px"><span class="lab">${esc(t('shNote'))}</span><input id="shn" maxlength="500" autocomplete="off" style="width:100%;border:2px solid var(--line);border-radius:14px;background:var(--soft);padding:10px 12px;font-size:max(16px,1rem);min-height:48px"></label>
@@ -781,18 +869,19 @@ function shareBox(z){
   ${canOut()?`<p class="lab">${esc(t('shOut'))}</p><p class="hint" style="margin:0 0 10px">${esc(t('shOutHow'))}</p><div class="shr">${navigator.share?`<button class="btn main" type="button" data-b="otext">${esc(t('shText'))}</button><button class="btn main" type="button" data-b="opics" disabled>${esc(t('shPrep'))}</button>`:''}<button class="btn" type="button" data-b="save" disabled>${esc(t('shSave'))}</button><button class="btn" type="button" data-b="copy">${esc(t('shCopy'))}</button></div>`:''}`,async(b,k)=>{
     if(k!=='click')return;const a=b.dataset.b,note=$('shn').value.trim();
     if(a==='to'){b.disabled=true;if(await sendTo(b.dataset.to,z,note)){b.textContent='✓ '+t('sent4')}else b.disabled=false}
-    else if(a==='copy')navigator.clipboard.writeText((note?note+'\n\n':'')+recipeText(z,x)).then(()=>toast(t('copied2')),()=>toast(t('errAny')));
+    else if(a==='copy')navigator.clipboard.writeText((note?note+'\n\n':'')+recipeText(z1,x)).then(()=>toast(t('copied2')),()=>toast(t('errAny')));
     else if(a==='save')pack?.forEach((f,i)=>setTimeout(()=>{const l=document.createElement('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click();setTimeout(()=>URL.revokeObjectURL(l.href),20000)},i*400));
     /* text and pictures go separately: many apps drop the text when pictures come with it */
-    else if(a==='otext'||a==='opics'&&pack?.length)try{await navigator.share(a==='otext'?{text:(note?note+'\n\n':'')+recipeText(z,x)}:note?{files:pack,text:note}:{files:pack})}catch(e){if(e.name!=='AbortError')toast(t('errAny'))}
+    else if(a==='otext'||a==='opics'&&pack?.length)try{await navigator.share(a==='otext'?{text:(note?note+'\n\n':'')+recipeText(z1,x)}:note?{files:pack,text:note}:{files:pack})}catch(e){if(e.name!=='AbortError')toast(t('errAny'))}
   });
-  if(canOut())recipePics(z,x).catch(e=>(console.error(e),[])).then(f=>{pack=f;const o=$('bbody').querySelector('[data-b=opics]'),v=$('bbody').querySelector('[data-b=save]');if(o){if(f.length&&navigator.canShare?.({files:f})){o.disabled=false;o.textContent=t('shPics')}else o.hidden=true}if(v)f.length?v.disabled=false:v.hidden=true});
+  if(canOut())recipePics(z1,x).catch(e=>(console.error(e),[])).then(f=>{pack=f;const o=$('bbody').querySelector('[data-b=opics]'),v=$('bbody').querySelector('[data-b=save]');if(o){if(f.length&&navigator.canShare?.({files:f})){o.disabled=false;o.textContent=t('shPics')}else o.hidden=true}if(v)f.length?v.disabled=false:v.hidden=true});
 }
 const toolsOf=z=>{const s=sheetOf(z);return s?(Array.isArray(s.tools)?s.tools:[]).map(q=>({p:Z.toolPic(q[0],q[2]),n:Z.toolName(q[0],S.lang),s:q[1]})):Z?Z.tools((z.method||'').trim()).map(k=>({p:Z.toolPic(k),n:Z.toolName(k,S.lang)})):[]};
 /* everything there is about a recipe, as [heading, lines] */
 function recipeParts(z,x){
   const s=sheetOf(z),A=v=>Array.isArray(v)?v:[],o=[],j=(...a)=>a.filter(Boolean).join(': '),add=(h,l)=>{l=l.filter(q=>q&&String(q).trim());if(l.length)o.push([h,l])};
   add(t('ing'),(x.ingredients||[]).map(q=>{const h=HEAD.exec(q.trim());return h?'\n'+h[1].toLocaleUpperCase('el'):'• '+q.trim()}));
+  if(scOf(z.id)!==1)add(t('qty'),[qSay(),t('qNote')]);if(ALG)add(t('alg'),alLines(z));
   add(t('method'),[x.method]);add(t('notes'),[x.notes]);add(t('shTools'),toolsOf(z).map(q=>'• '+j(q.n,q.s)));
   if(s?.kind==='dish'){add(t('shLay'),[...A(s.layers).map((q,i)=>`${i+1}. `+j(q.n,[q.q,q.t].filter(Boolean).join(' · '))),s.plate?.n?'• '+j(s.plate.n,s.plate.q):'']);add(t('shPass'),A(s.steps).map((q,i)=>`${i+1}. ${q}`));add(t('shWhy'),[s.why])}
   else if(s){add(t('shId'),A(s.facts).map(q=>'• '+j(q[0],q[1])));add(s.test?.t||t('shId'),A(s.test?.a).map(q=>'• '+j(q[2],q[3])));add(t('shUse'),A(s.uses).map(q=>'• '+j(q.n,q.t)));add(t('shBad'),A(s.bad).map((q,i)=>`${i+1}. ${q}`));add(t('shGo'),A(s.goes).map(q=>'• '+j(q[0],q[1])))}
@@ -895,7 +984,7 @@ navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.type==='navig
 
 /* ---- one recipe ---- */
 const find=id=>all.find(r=>r.id===id);
-function openView(id){openId=id;tr=null;vtab=pick==='sheet'&&sheetOf(find(id))?1:0;drawView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0;if(S.tr)translate(S.lang,true);sb.from('recipe_views').insert({recipe_id:id,user_id:uid}).then(()=>{})}
+function openView(id){openId=id;tr=null;sc={id,f:1,base:SCL?SCL.base(find(id)?.yield_or_portions):null};vtab=pick==='sheet'&&sheetOf(find(id))?1:0;drawView();if(!$('view').open)$('view').showModal();$('view').scrollTop=0;if(S.tr)translate(S.lang,true);sb.from('recipe_views').insert({recipe_id:id,user_id:uid}).then(()=>{})}
 const mark=()=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" width="280" height="190"><text x="140" y="100" transform="rotate(-28 140 100)" font-family="sans-serif" font-size="14" fill="#888" text-anchor="middle">${esc(nameOf(me))}</text></svg>`;return `url("data:image/svg+xml,${encodeURIComponent(s)}")`};
 const TL={el:'Ελληνικά',en:'English',fr:'Français',it:'Italiano',sr:'Srpski',ja:'日本語'};
 function drawView(){
@@ -908,7 +997,8 @@ function drawView(){
   ${Z?`<div class="tabs">${[['0','tR'],['1',sh?sh.kind==='dish'?'tDish':'tItem':'tAuto']].map(([k,n])=>`<button type="button" data-a="tab" data-v="${k}" aria-pressed="${vtab==k}">${esc(t(n))}</button>`).join('')}</div>`:''}
   <div class="row"${vtab?' hidden':''}>${ed?`<button class="btn main" type="button" data-a="photo" ${busy?'disabled':''}>${esc(t(busy?'uploading':'addPhoto'))}</button>`:''}${b('list','toList')}${ed?b('edit','edit'):''}${canDel(r)?b('del','del'):''}${b('report','report')}</div>
   <label class="trl"><span>${esc(t('tr'))}</span><select id="trs"><option value="">${esc(t('orig'))}</option>${Object.entries(TL).map(([k,n])=>`<option value="${k}" ${tr?.to===k?'selected':''}>${n}</option>`).join('')}</select></label>${tr?`<p class="note" role="status" style="margin-top:10px">${esc(t(tr.same?'trSame':tr.v?'trNote2':'translating'))}</p>`:''}
-  ${vtab?sheetHTML(r,x,tl):`<div class="cols"><section><h3>${esc(t('ing'))}</h3>${ing.length?`<ul>${ing.map((z,k)=>{const h=HEAD.exec(z.trim()),o=tl&&norm(z)!==norm(r.ingredients[k])?`<small>${esc((HEAD.exec(r.ingredients[k].trim())||[,r.ingredients[k]])[1])}</small>`:'';return `<li${h?' class="h"':''}>${esc(h?h[1]:z)}${o}</li>`}).join('')}</ul>`:`<p class="none">${esc(t('noIng'))}</p>`}</section>
+  ${alPart(r)}${qBar(r)}
+  ${vtab?sheetHTML(r,x,tl):`<div class="cols"><section><h3>${esc(t('ing'))}</h3>${ing.length?`<ul>${ing.map((z,k)=>{const h=HEAD.exec(z.trim()),raw=r.ingredients[k]??z,o=tl&&norm(z)!==norm(raw)&&(h||qSrc(z,raw,scOf(r.id))===z)?`<small>${esc(h?(HEAD.exec(raw.trim())||[,raw])[1]:qText(raw,raw,scOf(r.id)))}</small>`:'';return `<li${h?' class="h"':''}>${h?esc(h[1]):qLine(z,raw,k)+alRow(raw)}${o}</li>`}).join('')}</ul>`:`<p class="none">${esc(t('noIng'))}</p>`}</section>
   <section><h3>${esc(t('method'))}</h3>${m?`<p class="pre">${esc(m)}</p>`:`<p class="none">${esc(t('noMethod'))}</p>`}${no?`<div class="note"><h3>${esc(t('notes'))}</h3><p class="pre">${esc(no)}</p></div>`:''}</section></div>`}</div><div class="dock"><button type="button" data-a="msg">${$('dmsg').innerHTML}</button><button type="button" class="hot" data-a="share">${$('dshare').innerHTML}</button></div>`;
   const h=$('view').querySelector('.hero');h.scrollLeft=sl;$('view').scrollTop=st;
 }
@@ -944,7 +1034,7 @@ function sheetBody(r,x,tl,s0){
   const i=ci(r),s=s0&&sheetIn(r,s0),A=v=>Array.isArray(v)?v:[],tile=(p,a,b)=>`<div><span>${p}</span>${a?`<b>${esc(a)}</b>`:''}${b?`<small>${esc(b)}</small>`:''}</div>`,ol=a=>`<ol class="sq">${A(a).map((z,k)=>`<li><b>${k+1}</b><span>${esc(z)}</span></li>`).join('')}</ol>`,pn=(h,b)=>b?`<section class="pn"><h3>${esc(h)}</h3>${b}</section>`:'';
   let g='',open=false;r.ingredients.forEach((z,k)=>{const raw=z.trim(),hd=HEAD.exec(raw)||(/^[^\d]{3,70}:$/.test(raw)?[,raw.slice(0,-1)]:null),c=x.ingredients?.[k]??z;if(!raw)return;
     if(hd){if(open)g+='</div>';open=false;g+=`<h4>${esc((HEAD.exec(c.trim())||[,c])[1])}</h4>`;return}
-    if(!open){g+='<div class="ob">';open=true}g+=`<div><span class="phs">${ingPic(z)}</span>${esc(c)}${tl&&norm(c)!==norm(z)?`<small>${esc(z)}</small>`:''}</div>`});if(open)g+='</div>';
+    if(!open){g+='<div class="ob">';open=true}g+=`<div><span class="phs">${ingPic(z)}</span>${qLine(c,z,k)}${alRow(z)}${tl&&norm(c)!==norm(z)&&qSrc(c,z,scOf(r.id))===c?`<small>${esc(qText(z,z,scOf(r.id)))}</small>`:''}</div>`});if(open)g+='</div>';
   const m=(r.method||'').trim(),au=s?[]:Z.tools(m),TL2=s?A(s.tools).map(z=>tile(Z.toolPic(z[0],z[2]),Z.toolName(z[0],S.lang),z[1])):au.map(k=>tile(Z.toolPic(k),Z.toolName(k,S.lang)));
   const tl2=pn(t('shTools'),TL2.length?`<div class="ob tl">${TL2.join('')}</div>${s?'':`<p class="ft" style="margin-top:14px">${esc(t('shAuto'))}</p>`}`:`<p>${esc(t(m?'shNoT':'shNoM'))}</p>`),ig=pn(t('ing'),g?g+(phNames(r).length?`<button type="button" class="btn" data-a="phot" style="margin-top:14px;font-size:.88rem">${esc(t('phT'))}: Wikimedia Commons</button>`:''):`<p>${esc(t('noIng'))}</p>`);
   let b='';
@@ -1007,11 +1097,17 @@ async function nameCards(){
   try{const R=await lines(W.map(r=>r.recipe_name.replace(/\n/g,' ')),to);W.forEach((r,i)=>N[r.id]=norm(R[i])===norm(r.recipe_name)?'':R[i])}catch{W.forEach(r=>N[r.id]='')}
   naming=false;if(to===S.lang&&S.tr){$('grid').querySelectorAll('[data-n]').forEach(e=>e.textContent=N[e.dataset.n]||'');nameCards()}
 }
-const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id)drawView()});
+const save=(id,d)=>ok(sb.from('recipes').update({...d,updated_at:new Date().toISOString()}).eq('id',id).select('id'),1).then(()=>{const r=find(id);if(r){Object.assign(r,d);delete r._k;index(r);if('method' in d)for(const l in TL){delete TC[id+l];if(NT[l])delete NT[l][id]}}draw();if(openId===id){if('yield_or_portions'in d&&SCL)sc.base=SCL.base(d.yield_or_portions);drawView()}});
+/* the page is drawn again a moment later, so that the tap that left the field still finds its button */
+$('view').addEventListener('change',e=>{const i=e.target.id;if(i!=='qbase'&&i!=='qwant'||sc.id!==openId)return;const v=qNum(e.target.value);if(i==='qbase')sc.base=v;else if(v&&sc.base)sc.f=Math.abs(v/sc.base-1)<1e-9?1:v/sc.base;const id=openId;setTimeout(()=>{if(openId===id)drawView()},300)});
+$('view').addEventListener('keydown',e=>{if(e.key==='Enter'&&/^q(base|want)$/.test(e.target.id))e.target.blur()});
 const wipe=P=>P.length&&sb.storage.from('recipe-photos').remove(P.flatMap(p=>[p,p.replace('.jpg','_s.jpg')])).catch(()=>{});
 $('view').addEventListener('click',e=>{const a=e.target.closest('.dock [data-a]')?.dataset.a;if(e.target.closest('[data-a=phot]')&&find(openId))photoBox(find(openId));if(a==='msg')openInbox();if(a==='share'&&find(openId))shareBox(find(openId))});
 $('view').addEventListener('click',async e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const id=openId,r=find(id),a=b.dataset.a;if(!r)return;
+  if(a==='al'){alBox(r);return}if(a==='alc'){alCheck(r);return}if(a==='qa'){qAsk(r,+b.dataset.k,+b.dataset.n);return}
+  if(a==='qx'){qSet(+b.dataset.v);$('view').querySelector(`.qb [data-v="${b.dataset.v}"]`)?.focus({preventScroll:true});return}
+  if(a==='qm'||a==='qp'){const w=qWant(),n=a==='qp'?Math.floor(w+1e-9)+1:Math.ceil(w-1e-9)-1;if(w&&n>0){qSet(n/sc.base);$('view').querySelector(`.qb [data-a=${a}]`)?.focus({preventScroll:true})}return}
   if(a==='fav'){const was=favs.has(id);was?favs.delete(id):favs.add(id);drawView();draw();const F=sb.from('favorites');try{await ok(was?F.delete().eq('user_id',uid).eq('recipe_id',id):F.upsert({user_id:uid,recipe_id:id},{onConflict:'user_id,recipe_id',ignoreDuplicates:true}))}catch(x){was?favs.add(id):favs.delete(id);draw();if(openId===id)drawView();toast(err(x))}}
   if(a==='list')listBox(id);if(a==='report')reportBox(r);
   if(a==='photo'){$('file').dataset.id=id;$('file').value='';$('file').click()}
