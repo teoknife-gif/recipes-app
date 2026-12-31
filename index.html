@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-29.6">
+<meta name="app-version" content="2026-12-31.1">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -545,6 +545,8 @@ document.addEventListener('visibilitychange',newer);setInterval(newer,600000);
 {let z=0;const f=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){this._z=++z;return f.call(this)}}
 const sb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 /* a change the rules refuse comes back as "no rows", so that counts as an error too */
+/* a request that never answers must not leave the screen empty */
+const within=(p,ms)=>{let h;return Promise.race([p,new Promise((_,n)=>{h=setTimeout(()=>n(new Error('network: no answer')),ms)})]).finally(()=>clearTimeout(h))};
 const ok=async(p,rows)=>{const r=await p;if(r.error)throw r.error;if(rows&&!r.data?.length)throw{code:'42501'};return r.data};
 const err=e=>t(e?.code==='42501'?'denied':/fetch|network/i.test(e?.message||'')?'loadFail':'errAny');
 
@@ -615,10 +617,18 @@ function gate(show){$('auth').hidden=!show;$('app').hidden=show}
 /* someone the admin has blocked, or whose account is gone: out, and nothing stays on the phone */
 function outNow(){dropO();amode='login';amsg='blk';abad=true;const u=uid;sb.auth.signOut({scope:'local'}).then(()=>{if(uid===u)return;setAuth('login','blk',true)})}
 setInterval(async()=>{const u=uid;if(!u||!loaded||document.hidden||navigator.onLine===false)return;const{data:d,error:e}=await sb.from('profiles').select('blocked_at').eq('id',u);if(!e&&uid===u&&d&&(!d.length||d[0].blocked_at))outNow()},60000);
+/* the sign-in service can announce the same person twice; one start is enough */
+let entering=null;
 async function enter(){
+  if(entering&&entering===uid)return;
+  const u=uid;entering=u;try{await enter1()}finally{if(entering===u)entering=null}
+}
+async function enter1(){
   if(!uid||amode==='recovery'){gate(true);drawAuth();return}
   const id=uid;
-  try{if(!me||me.id!==id){const p=(await ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,blocked_at').eq('id',id)))[0];if(uid!==id)return;if(p?.blocked_at){outNow();return}me=p||{id,email:mail,role:'viewer'}}}
+  /* recipes kept on this phone open at once; load() then checks the account and brings what is new */
+  if(!me||me.id!==id){const o=await keptO('core',id);if(uid!==id)return;const p=o?.P?.find(x=>x.id===id);if(p?.nickname&&!p.blocked_at)me=p}
+  try{if(!me||me.id!==id){const p=(await within(ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,blocked_at').eq('id',id)),12000))[0];if(uid!==id)return;if(p?.blocked_at){outNow();return}me=p||{id,email:mail,role:'viewer'}}}
   catch{const o=await keptO('core',id);if(uid!==id)return;const p=o?.P.find(x=>x.id===id);if(p){me=p}else{gate(true);setAuth('login','loadFail',true);return}}
   if(!me.nickname){gate(true);setAuth('nick');return}
   gate(false);setAuth('login');drawRole();
@@ -657,7 +667,7 @@ addEventListener('online',()=>{if(uid){load();if(US===null)startInbox()}});addEv
 async function load(){
   const id=uid;
   try{
-    const [R,P,V,L,M,H]=await Promise.all([pages(),ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,last_seen,blocked_at')),ok(sb.from('favorites').select('recipe_id').eq('user_id',id)),ok(sb.from('lists').select('*').order('created_at')),ok(sb.from('list_recipes').select('list_id,recipe_id')),ok(sb.from('member_category_restrictions').select('category').eq('user_id',id))]);
+    const [R,P,V,L,M,H]=await within(Promise.all([pages(),ok(sb.from('profiles').select('id,email,role,nickname,avatar_url,last_seen,blocked_at')),ok(sb.from('favorites').select('recipe_id').eq('user_id',id)),ok(sb.from('lists').select('*').order('created_at')),ok(sb.from('list_recipes').select('list_id,recipe_id')),ok(sb.from('member_category_restrictions').select('category').eq('user_id',id))]),20000);
     if(uid!==id)return;
     const my=P.find(p=>p.id===id);if(!my||my.blocked_at){outNow();return}
     keepO('core',{R,P,V,L,M,H},id);take({R,P,V,L,M,H},id);offAt=0;offBar();KT?.loadDay();lastLoad=Date.now();loadCards();loadAl();$('fail').hidden=true;catOptions();draw();drawRole();if(openId&&!tr&&!$('view').querySelector('[data-sure]'))drawView();
@@ -1375,7 +1385,7 @@ sb.auth.onAuthStateChange((ev,s)=>{
   if(!id){dropO();KT?.reset();offAt=0;offBar();stopInbox();trail.length=0;base=null;me=null;all=[];cards={};loaded=false;people={};favs=new Set();lists=[];inList={};hiddenCats=new Set();pick='';cat='';document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('grid').innerHTML='';$('ppl').innerHTML='';if(amode!=='recovery')amode='login';gate(true);drawAuth();return}
   setTimeout(enter,0);
 });
-if(navigator.onLine===false)offStart();else setTimeout(offStart,5000);
+if(navigator.onLine===false)offStart();else setTimeout(offStart,1500);
 }
 function offStart(){const u=lastUser();if(uid||!u||amode==='recovery')return;uid=u.id;mail=u.email||'';enter()}
 navigator.serviceWorker?.register('sw.js').catch(()=>{});
