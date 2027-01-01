@@ -6,6 +6,9 @@ const flat=s=>' '+String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-
 const L='[^a-zα-ω]',rx=s=>new RegExp(s.replace(/</g,`(?:^|${L})`).replace(/>/g,`(?=${L}|$)`),'g');
 /* words that only look like an allergen are taken out first; what stands in their place still counts */
 const OUT=[
+ /* Spanish */
+ [/tigre\s+de\s+leche/,' ceviche '],[/harina\s+de\s+(?:maiz|arroz|papa|yuca|garbanzo|tapioca|coco)|pan\s+de\s+(?:maiz|yuca)|nuez\s+moscada|(?:leche|crema)\s+de\s+coco|manteca\s+de\s+cacao|(?:sin)\s+(?:gluten|leche|lactosa|huevos?)/,' '],
+ [/(?:leche|harina|crema|mantequilla)\s+de\s+almendras?/,' almond '],[/leche\s+de\s+so[yj]a/,' soy '],[/leche\s+de\s+avena/,' oat '],[/(?:mantequilla|crema)\s+de\s+(?:cacahuates?|mani)/,' peanut '],
  [/[ (](?:see\s|same as\s|βλ\.?\s?(?:σελ|παραπ|component|σημ))[^)]*/,' '],[/phyl+o\s+pastry/,' phyllo '],[/pastry\s+flour/,' flour '],[/(?:σουφλε|souffle)\s+(?:ρυζιου|rice)/,' '],
  [/γαλα\s+τιγρη\S*/,' ceviche '],[/χαβιαρι\S*\s+(?:απο\s+)?φρουτ\S*/,' '],[/γαρο\S?\s+μοσχαρ\S*/,' koji '],[/(?:μια|1)\s+φετα\s+(?:ανα|σε)/,' '],
  [/σαλτσα\s+(?:για\s+)?πιτσα\S*|pizza\s+sauce/,' '],[/wine\s+tomato\S*/,' '],[/(?:huile\s+(?:de\s+)?(?:pepin\s+(?:de\s+)?|p\s+)?raisin|grape\s?seeds?\s+oil|pepin de raisin)/,' '],[/curry\s+lea(?:f|ves)/,' '],
@@ -56,6 +59,12 @@ lupin:[`lupin|λουπιν`,`$^`],
 moll:[`<μυδ(?:ι|ια|ιων|οπ)|mussel|<moules?>|στρειδ|<oysters?|huitre|αχιβαδ|<clams?|<vongol|χτεν(?:ι|ια|ιων)|scallop|saint.?jacques|κυδωνια θαλ|octop|χταποδ|<poulpe(?! στρ)|pulpo|squid|calam|καλαμαρ|σουπι(?:α|εσ|ασ|ων)|cuttlef|μελανι|squid ink|<encre|snail|escargot|σαλιγκαρ|χοχλι|abalon|<xo>|<χο παστα|αμμοσωλην|tentacle|πλοκαμ|<θραψαλ`,
  `θαλασσιν|seafood|fruits? de mer|shellfish|οστρακ|bouillabais|μπουγιαμπεσ|κακαβια|tuile μελ|paella|παεγια|black risotto|μαυρο ριζοτ`]
 };
+/* the same in Spanish: [contains, maybe] */
+const ES={gluten:['harina|<trigo>|<pan (?:rallado|molido|blanco|dulce|tostado|integral|de )|(?:rebanadas?|piezas?) de pan>|bolillo|<teleras?>|cebada|centeno|<avena>|<fideos?>|<cerveza','<galletas?>|<pastel>|<empanad'],
+crust:['camaron|langost|cangrejo|<jaiba','mariscos?>'],egg:['<huevos?>|<yemas?>|<claras?>','<merengue|<pastel>|empanizad'],fish:['<pescado|<atun>|<anchoas?>|<robalo|<mero>|huachinango|<truchas?>|<sardinas?>|<tilapia','mariscos?>|salsa inglesa'],
+peanut:['<mani>','<mole>'],milk:['<leche>|mantequilla|<quesos?>|<quesillo|<requeson|<nata>|<crema (?:acida|para batir|fresca|entera)','<crema>|<cajeta|dulce de leche'],nuts:['<nuez>|<nueces>|almendra|avellana|anacardo','<mole>|<pinones'],
+celery:['<apio>','<caldo|salsa inglesa'],mustard:['mostaza','aderezo'],sesame:['ajonjoli','<mole>'],sulph:['<vinos?>','<vinagre|<pasas?>'],moll:['mejillon|<ostion|<ostras?>|<almejas?>|<vieiras?>|callos? de hacha|<sepias?>','mariscos?>']};
+for(const k in ES)ES[k].forEach((x,i)=>R[k][i]+='|'+x);
 const K=Object.keys(R),RX=K.map(k=>[k,rx(R[k][0]),rx(R[k][1])]),HEAD=/^--\s*(.*?)\s*--$/;
 /* one line -> {gluten:2, milk:1 ...} */
 function line(s){
