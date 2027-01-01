@@ -6,7 +6,7 @@
 <title>Recipes</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#121010">
-<meta name="app-version" content="2026-12-31.2">
+<meta name="app-version" content="2026-12-31.3">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -147,6 +147,8 @@ header .round.dark{background:#f7ebdc26;color:var(--cream)}header .round.dark:ho
 .cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px}#lbar{display:flex;flex-wrap:wrap;gap:8px}
 #none{text-align:center;padding:56px 16px;color:var(--dim)}#none b{display:block;font-size:1.3rem;color:var(--ink)}
 main{padding-bottom:120px}
+/* categories and lists stay under the search while the recipes move; the strip above them fills the gap behind the curve of the header */
+#fbar{position:sticky;top:var(--hh,100px);z-index:3;background:var(--bg);margin-inline:calc(-1*max(16px,3vw));padding-inline:max(16px,3vw)}#fbar.stk::before{content:"";position:absolute;inset:-34px 0 100%;background:var(--bg)}#fbar.stk{box-shadow:0 8px 12px -8px #0004}#fbar.loose{position:static}
 /* to the very top / the very end: three small arrows at the right edge */
 #jump{position:fixed;z-index:5;right:max(5px,env(safe-area-inset-right));top:56%;translate:0 -50%;display:grid;gap:8px}
 #jump button{width:44px;height:58px;padding:0;border:0;border-radius:16px;display:grid;place-items:center;color:var(--cream);background:color-mix(in srgb,var(--top) 78%,transparent);box-shadow:0 0 0 1px #f7ebdc38;opacity:.86;transition:opacity .2s}#jump button:hover,#jump button:focus-visible,#jump button:active{opacity:1;background:var(--top)}#jump svg{width:24px;height:34px;color:var(--ac)}#jump [hidden]{display:grid!important;visibility:hidden}
@@ -163,8 +165,7 @@ main{padding-bottom:120px}
   <div id="offb" class="note" role="status" hidden></div>
   <div id="nw" class="note" hidden style="margin:12px 0 0"><b data-t="nwT"></b><div class="row" style="margin-top:10px"><button class="btn main" type="button" id="nwy" data-t="nwB"></button><button class="btn" type="button" id="nwn" data-t="nwX"></button></div></div>
   <div id="today" hidden></div>
-  <div id="cats"></div>
-  <div id="lists"></div>
+  <div id="fbar"><div id="cats"></div><div id="lists"></div></div>
   <div class="cl"><p id="count" role="status"></p><div id="views" role="group"></div><div id="lbar" hidden><button class="btn" id="lren" type="button" data-t="rename"></button><button class="btn" id="ldel" type="button" data-t="delList"></button></div></div>
   <div id="fail" class="note" hidden><p data-t="loadFail"></p><button class="btn main" id="retry" type="button" data-t="retry" style="margin-top:10px"></button></div>
   <p id="like" class="note" role="status" hidden></p>
@@ -844,10 +845,17 @@ function draw(){
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 $('more').onclick=()=>{shown+=48;draw()};
 new IntersectionObserver(e=>{if(e[0].isIntersecting&&!$('more').hidden){shown+=48;draw()}},{rootMargin:'500px'}).observe($('more'));
-$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;keep();cat=b.dataset.c===''?'':+b.dataset.c;shown=48;draw();$('cats').querySelector('[aria-pressed=true]').focus()};
-$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}if(g==='al'){alAll();return}keep();pick=pick===g?'':g;cat='';shown=48;draw()};
+$('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;keep();cat=b.dataset.c===''?'':+b.dataset.c;shown=48;first();draw();$('cats').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('lists').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const g=b.dataset.g;if(g==='new'){askList();return}if(g==='al'){alAll();return}keep();pick=pick===g?'':g;cat='';shown=48;first();draw()};
 $('search').oninput=e=>{q=e.target.value;sugg();clearTimeout(sugg.t);sugg.t=setTimeout(()=>{if(q.trim().length>2&&hits.length)sRecent(q.trim())},2500);shown=48;draw();if(scrollY)scrollTo({top:0,behavior:'instant'})};
 /* the arrows show only when there is somewhere to go */
+/* the bar of categories: where it stops, and whether the screen is tall enough to keep it (not on its side, not with very large letters) */
+const fb=$('fbar'),hd=document.querySelector('.head');let fh=0;
+const stuck=()=>fb.classList.toggle('stk',!fb.classList.contains('loose')&&scrollY>0&&fb.getBoundingClientRect().top<=fh+1);
+function fbar(){if($('app').hidden)return;fh=Math.round(hd.offsetHeight);const a=fh+fb.offsetHeight,e=document.documentElement.style;fb.classList.toggle('loose',getComputedStyle(hd).position!=='sticky'||a>innerHeight*.52);e.setProperty('--hh',fh+'px');e.scrollPaddingTop=fb.classList.contains('loose')?'':a+12+'px';stuck()}
+if(window.ResizeObserver){const o=new ResizeObserver(fbar);o.observe(hd);o.observe(fb)}addEventListener('resize',fbar);addEventListener('scroll',stuck,{passive:true});
+/* a new choice made further down starts from its first recipe, with the bar in the same place */
+const first=()=>{if(!fb.classList.contains('stk'))return;fb.style.position='static';const top=fb.getBoundingClientRect().top+scrollY-fh;fb.style.position='';scrollTo({top:Math.max(0,top),behavior:'instant'})};
 const jumps=()=>{const m=document.documentElement.scrollHeight-innerHeight,long=m>innerHeight*.6||hits.length>shown;$('jup').hidden=!long||scrollY<200;$('jdown').hidden=!long||scrollY>m-120&&hits.length<=shown};
 const glide=y=>scrollTo({top:y,behavior:Math.abs(y-scrollY)<innerHeight*4&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
 $('jup').onclick=()=>glide(0);
