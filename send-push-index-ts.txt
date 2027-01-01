@@ -25,16 +25,26 @@ const cors = {
 const reply = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
+// What the notifications say, in each person's own language (user_settings.lang; Greek until the app has told us).
+const SAY: Record<string, Record<string, string>> = {
+  el: { some: "Κάποιος", team: "ομαδικό", rec: "Συνταγή", newRec: "Νέα συνταγή", by: "από", app: "Συνταγές", test: "Οι ειδοποιήσεις δουλεύουν!", on: "Σύνδεση μέλους", online: "{n} ήρθε online", wait: "Νέο μέλος περιμένει", waitB: "{n} ({e}) ζητάει να μπει. Πάτα για να δεις." },
+  en: { some: "Someone", team: "team", rec: "Recipe", newRec: "New recipe", by: "by", app: "Recipes", test: "Notifications are working!", on: "Member online", online: "{n} came online", wait: "New member waiting", waitB: "{n} ({e}) asks to join. Tap to see." },
+  fr: { some: "Quelqu'un", team: "équipe", rec: "Recette", newRec: "Nouvelle recette", by: "par", app: "Recettes", test: "Les notifications fonctionnent !", on: "Membre en ligne", online: "{n} est en ligne", wait: "Nouveau membre en attente", waitB: "{n} ({e}) demande à entrer. Touchez pour voir." },
+  sr: { some: "Neko", team: "tim", rec: "Recept", newRec: "Novi recept", by: "od", app: "Recepti", test: "Obaveštenja rade!", on: "Član na mreži", online: "{n} je na mreži", wait: "Novi član čeka", waitB: "{n} ({e}) želi da uđe. Dodirni da vidiš." },
+  ja: { some: "誰か", team: "チーム", rec: "レシピ", newRec: "新しいレシピ", by: "追加：", app: "レシピ", test: "通知は正常に動いています！", on: "メンバーがオンライン", online: "{n}さんがオンラインです", wait: "新しいメンバーが承認待ち", waitB: "{n}さん（{e}）が参加を希望しています。" },
+  es: { some: "Alguien", team: "equipo", rec: "Receta", newRec: "Nueva receta", by: "de", app: "Recetas", test: "¡Las notificaciones funcionan!", on: "Miembro en línea", online: "{n} se conectó", wait: "Nuevo miembro en espera", waitB: "{n} ({e}) pide entrar. Toca para ver." },
+};
+type Say = Record<string, string>;
 type Note = { title: string; body: string; url: string; tag: string };
 
 async function nameOf(id: string | null) {
-  if (!id) return "Κάποιος";
+  if (!id) return "";
   const { data } = await sb.from("profiles").select("nickname, email").eq("id", id).maybeSingle();
-  return data?.nickname || data?.email?.split("@")[0] || "Κάποιος";
+  return data?.nickname || data?.email?.split("@")[0] || "";
 }
 
 // A shared recipe travels as "[recipe:<id>] name" with an optional note under it.
-const words = (m: unknown) => String(m || "").replace(/^\[recipe:[0-9a-f-]{36}\] ?/i, "Συνταγή: ").slice(0, 140);
+const words = (m: unknown, w: Say) => String(m || "").replace(/^\[recipe:[0-9a-f-]{36}\] ?/i, () => w.rec + ": ").slice(0, 140);
 
 // Leaves out people who switched this kind of notification off. Someone with no
 // row yet has the defaults: everything on, except new recipes.
@@ -47,14 +57,16 @@ async function wanting(ids: string[], col: string, byDefault: boolean) {
   return ids.filter((id) => set.get(id) ?? byDefault);
 }
 
-async function send(ids: string[], note: Note) {
+async function send(ids: string[], make: (w: Say) => Note) {
   if (!ids.length) return { devices: 0, delivered: 0 };
   const { data: subs, error } = await sb.from("push_subscriptions").select("*").in("user_id", ids);
   if (error) throw error;
-  const json = JSON.stringify(note);
+  // a failure here only means Greek for everyone
+  const { data: langs } = await sb.from("user_settings").select("user_id, lang").in("user_id", ids);
+  const lang = new Map((langs || []).map((r: any) => [r.user_id, r.lang]));
   const results = await Promise.allSettled((subs || []).map(async (s: any) => {
     try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, json);
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(make(SAY[lang.get(s.user_id) as string] || SAY.el)));
     } catch (err: any) {
       // 404/410: the phone dropped this subscription, so stop trying it
       if (err?.statusCode === 404 || err?.statusCode === 410) {
@@ -77,9 +89,7 @@ Deno.serve(async (req) => {
     const token = (req.headers.get("authorization") || "").replace(/^Bearer /i, "");
     const { data } = token ? await sb.auth.getUser(token) : { data: { user: null } };
     if (!data?.user) return reply({ error: "forbidden" }, 403);
-    return reply(await send([data.user.id], {
-      title: "Συνταγές", body: "Οι ειδοποιήσεις δουλεύουν!", url: "./?open=alerts", tag: "test",
-    }));
+    return reply(await send([data.user.id], (w) => ({ title: w.app, body: w.test, url: "./?open=alerts", tag: "test" })));
   }
 
   let payload: any;
@@ -88,26 +98,35 @@ Deno.serve(async (req) => {
   if (!r) return reply({ ok: true });
 
   let ids: string[] = [];
-  let note: Note;
+  let make: (w: Say) => Note;
 
   if (table === "messages") {
     ids = await wanting((await profiles()).map((p: any) => p.id).filter((id: string) => id !== r.sender_id), "push_team", true);
-    note = { title: (await nameOf(r.sender_id)) + " (ομαδικό)", body: words(r.message), url: "./?open=chat", tag: "chat" };
+    const n = await nameOf(r.sender_id);
+    make = (w) => ({ title: `${n || w.some} (${w.team})`, body: words(r.message, w), url: "./?open=chat", tag: "chat" });
   } else if (table === "dm_messages") {
     const { data: th } = await sb.from("dm_thread_state").select("muted").eq("user_id", r.recipient_id).eq("other_id", r.sender_id).maybeSingle();
     ids = th?.muted ? [] : await wanting([r.recipient_id], "push_dm", true);
-    note = { title: await nameOf(r.sender_id), body: words(r.message), url: "./?open=dm&with=" + r.sender_id, tag: "dm-" + r.sender_id };
+    const n = await nameOf(r.sender_id);
+    make = (w) => ({ title: n || w.some, body: words(r.message, w), url: "./?open=dm&with=" + r.sender_id, tag: "dm-" + r.sender_id });
   } else if (table === "recipes") {
     // never tell someone about a recipe in a category that is hidden from them
     const { data: hidden, error } = await sb.from("member_category_restrictions").select("user_id").eq("category", r.category);
     if (error) throw error;
     const no = new Set((hidden || []).map((h: any) => h.user_id));
     ids = await wanting((await profiles()).filter((p: any) => p.id !== r.added_by && (p.role === "admin" || !no.has(p.id))).map((p: any) => p.id), "push_recipes", false);
-    note = { title: "Νέα συνταγή", body: String(r.recipe_name || "").slice(0, 110) + " · από " + (await nameOf(r.added_by)), url: "./?open=recipe&id=" + r.id, tag: "recipe-" + r.id };
+    const n = await nameOf(r.added_by);
+    make = (w) => ({ title: w.newRec, body: `${String(r.recipe_name || "").slice(0, 110)} · ${w.by} ${n || w.some}`, url: "./?open=recipe&id=" + r.id, tag: "recipe-" + r.id });
   } else if (table === "presence_events") {
     ids = await wanting((await profiles()).filter((p: any) => p.role === "admin" && p.id !== r.user_id).map((p: any) => p.id), "push_presence", true);
-    note = { title: "Σύνδεση μέλους", body: (await nameOf(r.user_id)) + " ήρθε online", url: "./?open=members", tag: "presence-" + r.user_id };
+    const n = await nameOf(r.user_id);
+    make = (w) => ({ title: w.on, body: w.online.replace("{n}", () => n || w.some), url: "./?open=members", tag: "presence-" + r.user_id });
+  } else if (table === "profiles") {
+    // someone new has signed up and waits to be let in: every admin is told, whatever they switched off
+    if (r.approved_at || r.blocked_at) return reply({ ok: true });
+    ids = (await profiles()).filter((p: any) => p.role === "admin").map((p: any) => p.id);
+    make = (w) => ({ title: w.wait, body: w.waitB.replace("{n}", () => String(r.nickname || w.some).slice(0, 40)).replace("{e}", () => String(r.email || "").slice(0, 80)), url: "./?open=members", tag: "wait-" + r.id });
   } else return reply({ ignored: true });
 
-  return reply({ recipients: ids.length, ...(await send(ids, note)) });
+  return reply({ recipients: ids.length, ...(await send(ids, make)) });
 });
